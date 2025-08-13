@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lesson 7: Template Parts & Custom Functions - WP PHP Course</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/lesson.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <a href="../index.html" style="text-decoration: none; color: inherit;">
+                    <i class="fab fa-wordpress"></i>
+                    <span>WP PHP Course</span>
+                </a>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="../index.html" class="nav-link">Home</a></li>
+                <li><a href="../index.html#lessons" class="nav-link">Lessons</a></li>
+                <li><a href="../index.html#exercises" class="nav-link">Exercises</a></li>
+                <li><a href="../index.html#resources" class="nav-link">Resources</a></li>
+            </ul>
+            <div class="hamburger">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </div>
+        </div>
+    </nav>
+
+    <main class="lesson-main">
+        <div class="lesson-container">
+            <div class="lesson-header">
+                <div class="lesson-breadcrumb">
+                    <a href="../index.html">Home</a> / 
+                    <a href="../index.html#lessons">Lessons</a> / 
+                    <span>Lesson 7</span>
+                </div>
+                <h1>Template Parts & Custom Functions</h1>
+                <div class="lesson-meta">
+                    <span><i class="fas fa-clock"></i> 90 minutes</span>
+                    <span><i class="fas fa-star"></i> Advanced</span>
+                    <span><i class="fas fa-book"></i> 5 sections</span>
+                </div>
+            </div>
+
+            <div class="lesson-content">
+                <section class="lesson-section">
+                    <h2>Template Parts and Modular Development</h2>
+                    <p>Template parts allow you to create reusable components and maintain a modular, organized theme structure. This approach makes your code more maintainable and follows WordPress best practices.</p>
+                    
+                    <div class="info-box">
+                        <h3><i class="fas fa-info-circle"></i> Key Concepts</h3>
+                        <ul>
+                            <li><strong>Template Parts:</strong> Reusable theme components</li>
+                            <li><strong>get_template_part():</strong> WordPress function to include template parts</li>
+                            <li><strong>Modular Structure:</strong> Organized, maintainable code</li>
+                            <li><strong>DRY Principle:</strong> Don't Repeat Yourself</li>
+                        </ul>
+                    </div>
+
+                    <h3>Basic Template Part Structure</h3>
+                    <div class="code-example">
+                        <pre><code class="language-php">
+&lt;?php
+// In your main template file (e.g., index.php)
+get_header();
+
+// Include template parts
+get_template_part('template-parts/content', 'header');
+get_template_part('template-parts/content', 'loop');
+get_template_part('template-parts/content', 'sidebar');
+get_template_part('template-parts/content', 'footer');
+
+get_footer();
+?&gt;</code></pre>
+                    </div>
+
+                    <h3>Creating Template Parts</h3>
+                    <div class="code-example">
+                        <pre><code class="language-php">
+&lt;?php
+// template-parts/content-header.php
+?&gt;
+&lt;header class="entry-header"&gt;
+    &lt;?php if (is_singular()) : ?&gt;
+        &lt;h1 class="entry-title"&gt;&lt;?php the_title(); ?&gt;&lt;/h1&gt;
+    &lt;?php else : ?&gt;
+        &lt;h2 class="entry-title"&gt;
+            &lt;a href="&lt;?php the_permalink(); ?&gt;"&gt;&lt;?php the_title(); ?&gt;&lt;/a&gt;
+        &lt;/h2&gt;
+    &lt;?php endif; ?&gt;
+    
+    &lt;div class="entry-meta"&gt;
+        &lt;span class="posted-on"&gt;
+            &lt;?php echo get_the_date(); ?&gt;
+        &lt;/span&gt;
+        &lt;span class="byline"&gt;
+            &lt;?php echo get_the_author(); ?&gt;
+        &lt;/span&gt;
+    &lt;/div&gt;
+&lt;/header&gt;
+
+&lt;?php
+// template-parts/content-loop.php
+?&gt;
+&lt;div class="posts-loop"&gt;
+    &lt;?php if (have_posts()) : ?&gt;
+        &lt;?php while (have_posts()) : the_post(); ?&gt;
+            &lt;article id="post-&lt;?php the_ID(); ?&gt;" &lt;?php post_class(); ?&gt;&gt;
+                &lt;?php get_template_part('template-parts/content', 'header'); ?&gt;
+                
+                &lt;div class="entry-content"&gt;
+                    &lt;?php the_excerpt(); ?&gt;
+                &lt;/div&gt;
+                
+                &lt;?php get_template_part('template-parts/content', 'footer'); ?&gt;
+            &lt;/article&gt;
+        &lt;?php endwhile; ?&gt;
+        
+        &lt;?php get_template_part('template-parts/navigation', 'pagination'); ?&gt;
+    &lt;?php else : ?&gt;
+        &lt;?php get_template_part('template-parts/content', 'none'); ?&gt;
+    &lt;?php endif; ?&gt;
+&lt;/div&gt;</code></pre>
+                    </div>
+                </section>
+
+                <section class="lesson-section">
+                    <h2>Custom Functions and Utilities</h2>
+                    <p>Creating custom functions helps you organize your code and create reusable utilities for your theme or plugin.</p>
+
+                    <h3>Theme Functions File Structure</h3>
+                    <div class="code-example">
+                        <pre><code class="language-php">
+&lt;?php
+// functions.php - Main theme functions file
+
+// Prevent direct access
+if (!defined('ABSPATH')) {
+    exit;
+}
+
+// Define theme constants
+define('THEME_VERSION', '1.0.0');
+define('THEME_DIR', get_template_directory());
+define('THEME_URI', get_template_directory_uri());
+
+// Include additional function files
+require_once THEME_DIR . '/inc/theme-setup.php';
+require_once THEME_DIR . '/inc/customizer.php';
+require_once THEME_DIR . '/inc/widgets.php';
+require_once THEME_DIR . '/inc/shortcodes.php';
+require_once THEME_DIR . '/inc/utilities.php';
+
+// Theme setup
+function theme_setup() {
+    // Add theme support
+    add_theme_support('post-thumbnails');
+    add_theme_support('title-tag');
+    add_theme_support('custom-logo');
+    add_theme_support('html5', array(
+        'search-form',
+        'comment-form',
+        'comment-list',
+        'gallery',
+        'caption',
+    ));
+    
+    // Register navigation menus
+    register_nav_menus(array(
+        'primary' => __('Primary Menu', 'theme-text-domain'),
+        'footer' => __('Footer Menu', 'theme-text-domain'),
+    ));
+}
+add_action('after_setup_theme', 'theme_setup');
+
+// Enqueue scripts and styles
+function theme_scripts() {
+    wp_enqueue_style('theme-style', get_stylesheet_uri(), array(), THEME_VERSION);
+    wp_enqueue_script('theme-script', THEME_URI . '/js/theme.js', array('jquery'), THEME_VERSION, true);
+}
+add_action('wp_enqueue_scripts', 'theme_scripts');
+?&gt;</code></pre>
+                    </div>
+
+                    <h3>Utility Functions</h3>
+                    <div class="code-example">
+                        <pre><code class="language-php">
+&lt;?php
+// inc/utilities.php - Utility functions
+
+// Get post reading time
+function get_reading_time($post_id = null) {
+    if (!$post_id) {
+        $post_id = get_the_ID();
+    }
+    
+    $content = get_post_field('post_content', $post_id);
+    $word_count = str_word_count(strip_tags($content));
+    $reading_time = ceil($word_count / 200); // Average reading speed
+    
+    return $reading_time;
+}
+
+// Format post date
+function format_post_date($post_id = null, $format = 'F j, Y') {
+    if (!$post_id) {
+        $post_id = get_the_ID();
+    }
+    
+    $post_date = get_post_field('post_date', $post_id);
+    return date($format, strtotime($post_date));
+}
+
+// Get related posts
+function get_related_posts($post_id = null, $limit = 3) {
+    if (!$post_id) {
+        $post_id = get_the_ID();
+    }
+    
+    $categories = wp_get_post_categories($post_id);
+    
+    if (empty($categories)) {
+        return array();
+    }
+    
+    $args = array(
+        'category__in' => $categories,
+        'post__not_in' => array($post_id),
+        'posts_per_page' => $limit,
+        'orderby' => 'rand'
+    );
+    
+    return get_posts($args);
+}
+
+// Check if post has specific meta
+function has_post_meta($key, $post_id = null) {
+    if (!$post_id) {
+        $post_id = get_the_ID();
+    }
+    
+    $meta_value = get_post_meta($post_id, $key, true);
+    return !empty($meta_value);
+}
+
+// Get social share links
+function get_social_share_links($post_id = null) {
+    if (!$post_id) {
+        $post_id = get_the_ID();
+    }
+    
+    $url = urlencode(get_permalink($post_id));
+    $title = urlencode(get_the_title($post_id));
+    
+    return array(
+        'facebook' => "https://www.facebook.com/sharer/sharer.php?u={$url}",
+        'twitter' => "https://twitter.com/intent/tweet?url={$url}&text={$title}",
+        'linkedin' => "https://www.linkedin.com/sharing/share-offsite/?url={$url}",
+        'email' => "mailto:?subject={$title}&body={$url}"
+    );
+}
+
+// Sanitize phone number
+function sanitize_phone($phone) {
+    return preg_replace('/[^0-9+\-\(\)\s]/', '', $phone);
+}
+
+// Validate email
+function is_valid_email($email) {
+    return filter_var($email, FILTER_VALIDATE_EMAIL) !== false;
+}
+
+// Get file size in human readable format
+function format_file_size($bytes) {
+    $units = array('B', 'KB', 'MB', 'GB', 'TB');
+    
+    for ($i = 0; $bytes > 1024 && $i < count($units) - 1; $i++) {
+        $bytes /= 1024;
+    }
+    
+    return round($bytes, 2) . ' ' . $units[$i];
+}
+?&gt;</code></pre>
+                    </div>
+                </section>
+
+                <section class="lesson-section">
+                    <h2>Custom Shortcodes</h2>
+                    <p>Shortcodes allow you to create reusable content blocks that can be easily inserted into posts, pages, or widgets.</p>
+
+                    <h3>Basic Shortcode Structure</h3>
+                    <div class="code-example">
+                        <pre><code class="language-php">
+&lt;?php
+// inc/shortcodes.php - Custom shortcodes
+
+// Simple text shortcode
+function simple_text_shortcode($atts, $content = null) {
+    $atts = shortcode_atts(array(
+        'class' => 'simple-text',
+        'color' => 'inherit'
+    ), $atts);
+    
+    return '&lt;div class="' . esc_attr($atts['class']) . '" style="color: ' . esc_attr($atts['color']) . ';"&gt;' . 
+           do_shortcode($content) . 
+           '&lt;/div&gt;';
+}
+add_shortcode('simple_text', 'simple_text_shortcode');
+
+// Button shortcode
+function button_shortcode($atts, $content = null) {
+    $atts = shortcode_atts(array(
+        'url' => '#',
+        'target' => '_self',
+        'class' => 'btn btn-primary',
+        'size' => 'medium'
+    ), $atts);
+    
+    $class = $atts['class'] . ' btn-' . $atts['size'];
+    
+    return '&lt;a href="' . esc_url($atts['url']) . '" class="' . esc_attr($class) . '" target="' . esc_attr($atts['target']) . '"&gt;' . 
+           do_shortcode($content) . 
+           '&lt;/a&gt;';
+}
+add_shortcode('button', 'button_shortcode');
+
+// Alert box shortcode
+function alert_shortcode($atts, $content = null) {
+    $atts = shortcode_atts(array(
+        'type' => 'info',
+        'dismissible' => 'false'
+    ), $atts);
+    
+    $class = 'alert alert-' . $atts['type'];
+    if ($atts['dismissible'] === 'true') {
+        $class .= ' alert-dismissible';
+    }
+    
+    $output = '&lt;div class="' . esc_attr($class) . '"&gt;';
+    if ($atts['dismissible'] === 'true') {
+        $output .= '&lt;button type="button" class="close" data-dismiss="alert"&gt;&lt;span&gt;&times;&lt;/span&gt;&lt;/button&gt;';
+    }
+    $output .= do_shortcode($content) . '&lt;/div&gt;';
+    
+    return $output;
+}
+add_shortcode('alert', 'alert_shortcode');
+
+// Recent posts shortcode
+function recent_posts_shortcode($atts) {
+    $atts = shortcode_atts(array(
+        'posts' => 5,
+        'category' => '',
+        'orderby' => 'date',
+        'order' => 'DESC'
+    ), $atts);
+    
+    $args = array(
+        'posts_per_page' => intval($atts['posts']),
+        'orderby' => $atts['orderby'],
+        'order' => $atts['order']
+    );
+    
+    if (!empty($atts['category'])) {
+        $args['category_name'] = $atts['category'];
+    }
+    
+    $recent_posts = get_posts($args);
+    
+    if (empty($recent_posts)) {
+        return '&lt;p&gt;No posts found.&lt;/p&gt;';
+    }
+    
+    $output = '&lt;div class="recent-posts-shortcode"&gt;';
+    $output .= '&lt;h3&gt;Recent Posts&lt;/h3&gt;';
+    $output .= '&lt;ul&gt;';
+    
+    foreach ($recent_posts as $post) {
+        $output .= '&lt;li&gt;';
+        $output .= '&lt;a href="' . get_permalink($post->ID) . '"&gt;' . get_the_title($post->ID) . '&lt;/a&gt;';
+        $output .= '&lt;span class="post-date"&gt;' . get_the_date('', $post->ID) . '&lt;/span&gt;';
+        $output .= '&lt;/li&gt;';
+    }
+    
+    $output .= '&lt;/ul&gt;';
+    $output .= '&lt;/div&gt;';
+    
+    return $output;
+}
+add_shortcode('recent_posts', 'recent_posts_shortcode');
+
+// Contact form shortcode
+function contact_form_shortcode($atts) {
+    $atts = shortcode_atts(array(
+        'email' => get_option('admin_email'),
+        'subject' => 'Contact Form Submission'
+    ), $atts);
+    
+    ob_start();
+    ?&gt;
+    &lt;div class="contact-form-shortcode"&gt;
+        &lt;form method="post" action=""&gt;
+            &lt;?php wp_nonce_field('contact_form', 'contact_nonce'); ?&gt;
+            
+            &lt;div class="form-group"&gt;
+                &lt;label for="contact_name"&gt;Name:&lt;/label&gt;
+                &lt;input type="text" id="contact_name" name="contact_name" required&gt;
+            &lt;/div&gt;
+            
+            &lt;div class="form-group"&gt;
+                &lt;label for="contact_email"&gt;Email:&lt;/label&gt;
+                &lt;input type="email" id="contact_email" name="contact_email" required&gt;
+            &lt;/div&gt;
+            
+            &lt;div class="form-group"&gt;
+                &lt;label for="contact_message"&gt;Message:&lt;/label&gt;
+                &lt;textarea id="contact_message" name="contact_message" rows="5" required&gt;&lt;/textarea&gt;
+            &lt;/div&gt;
+            
+            &lt;button type="submit" name="submit_contact"&gt;Send Message&lt;/button&gt;
+        &lt;/form&gt;
+    &lt;/div&gt;
+    &lt;?php
+    return ob_get_clean();
+}
+add_shortcode('contact_form', 'contact_form_shortcode');
+
+// Handle contact form submission
+function handle_contact_form() {
+    if (isset($_POST['submit_contact']) && wp_verify_nonce($_POST['contact_nonce'], 'contact_form')) {
+        $name = sanitize_text_field($_POST['contact_name']);
+        $email = sanitize_email($_POST['contact_email']);
+        $message = sanitize_textarea_field($_POST['contact_message']);
+        
+        $to = get_option('admin_email');
+        $subject = 'Contact Form Submission';
+        $body = "Name: {$name}\nEmail: {$email}\nMessage: {$message}";
+        
+        wp_mail($to, $subject, $body);
+        
+        wp_redirect(add_query_arg('contact_sent', '1'));
+        exit;
+    }
+}
+add_action('init', 'handle_contact_form');
+?&gt;</code></pre>
+                    </div>
+                </section>
+
+                <section class="lesson-section">
+                    <h2>Enqueuing and Dequeuing Files</h2>
+                    <p>Properly managing scripts and styles is crucial for performance and avoiding conflicts in WordPress.</p>
+
+                    <h3>Enqueuing Scripts and Styles</h3>
+                    <div class="code-example">
+                        <pre><code class="language-php">
+&lt;?php
+// Proper way to enqueue scripts and styles
+
+function theme_enqueue_assets() {
+    // Enqueue styles
+    wp_enqueue_style(
+        'theme-main-style',
+        get_stylesheet_uri(),
+        array(),
+        THEME_VERSION
+    );
+    
+    wp_enqueue_style(
+        'theme-google-fonts',
+        'https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap',
+        array(),
+        null
+    );
+    
+    wp_enqueue_style(
+        'theme-fontawesome',
+        'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css',
+        array(),
+        '6.0.0'
+    );
+    
+    // Enqueue scripts
+    wp_enqueue_script(
+        'theme-main-script',
+        get_template_directory_uri() . '/js/theme.js',
+        array('jquery'),
+        THEME_VERSION,
+        true
+    );
+    
+    // Localize script for AJAX
+    wp_localize_script('theme-main-script', 'themeAjax', array(
+        'ajaxurl' => admin_url('admin-ajax.php'),
+        'nonce' => wp_create_nonce('theme_nonce')
+    ));
+    
+    // Conditional enqueuing
+    if (is_single()) {
+        wp_enqueue_script(
+            'theme-single-script',
+            get_template_directory_uri() . '/js/single.js',
+            array('jquery'),
+            THEME_VERSION,
+            true
+        );
+    }
+    
+    if (is_page_template('page-contact.php')) {
+        wp_enqueue_script(
+            'theme-contact-script',
+            get_template_directory_uri() . '/js/contact.js',
+            array('jquery'),
+            THEME_VERSION,
+            true
+        );
+    }
+}
+add_action('wp_enqueue_scripts', 'theme_enqueue_assets');
+
+// Enqueue admin scripts
+function theme_admin_enqueue_assets($hook) {
+    if ('post.php' === $hook || 'post-new.php' === $hook) {
+        wp_enqueue_script(
+            'theme-admin-script',
+            get_template_directory_uri() . '/js/admin.js',
+            array('jquery'),
+            THEME_VERSION,
+            true
+        );
+    }
+}
+add_action('admin_enqueue_scripts', 'theme_admin_enqueue_assets');
+
+// Dequeue unnecessary scripts
+function theme_dequeue_scripts() {
+    // Remove emoji scripts
+    remove_action('wp_head', 'print_emoji_detection_script', 7);
+    remove_action('admin_print_scripts', 'print_emoji_detection_script');
+    remove_action('wp_print_styles', 'print_emoji_styles');
+    remove_action('admin_print_styles', 'print_emoji_styles');
+    
+    // Remove embed script if not needed
+    if (!is_singular()) {
+        wp_deregister_script('wp-embed');
+    }
+    
+    // Remove jQuery migrate if not needed
+    if (!is_admin()) {
+        wp_deregister_script('jquery-migrate');
+    }
+}
+add_action('wp_enqueue_scripts', 'theme_dequeue_scripts', 100);
+
+// Conditionally dequeue plugins
+function theme_dequeue_plugins() {
+    // Dequeue Contact Form 7 scripts on non-contact pages
+    if (!is_page('contact') && !is_page('about')) {
+        wp_dequeue_script('contact-form-7');
+        wp_dequeue_style('contact-form-7');
+    }
+    
+    // Dequeue WooCommerce scripts on non-shop pages
+    if (!is_woocommerce() && !is_cart() && !is_checkout()) {
+        wp_dequeue_script('woocommerce');
+        wp_dequeue_script('wc-cart-fragments');
+    }
+}
+add_action('wp_enqueue_scripts', 'theme_dequeue_plugins', 99);
+?&gt;</code></pre>
+                    </div>
+                </section>
+
+                <section class="lesson-section">
+                    <h2>Template Requirements and Includes</h2>
+                    <p>Understanding how to properly include and require files in WordPress is essential for organized development.</p>
+
+                    <h3>File Inclusion Methods</h3>
+                    <div class="code-example">
+                        <pre><code class="language-php">
+&lt;?php
+// Different ways to include files
+
+// 1. require_once - Include file once, fatal error if missing
+require_once get_template_directory() . '/inc/theme-setup.php';
+
+// 2. include_once - Include file once, warning if missing
+include_once get_template_directory() . '/inc/customizer.php';
+
+// 3. get_template_part - WordPress function for template parts
+get_template_part('template-parts/content', 'header');
+
+// 4. locate_template - Find template file
+$template = locate_template('template-parts/custom-template.php');
+if ($template) {
+    include $template;
+}
+
+// 5. load_template - Load template with variables
+$custom_vars = array('title' => 'Custom Title');
+load_template(get_template_directory() . '/template-parts/custom.php', false, $custom_vars);
+
+// 6. Conditional includes
+if (is_single()) {
+    require_once get_template_directory() . '/inc/single-functions.php';
+}
+
+if (is_admin()) {
+    require_once get_template_directory() . '/inc/admin-functions.php';
+}
+
+// 7. Plugin-style includes
+function load_theme_modules() {
+    $modules = array(
+        'theme-setup',
+        'customizer',
+        'widgets',
+        'shortcodes',
+        'utilities'
+    );
+    
+    foreach ($modules as $module) {
+        $file = get_template_directory() . "/inc/{$module}.php";
+        if (file_exists($file)) {
+            require_once $file;
+        }
+    }
+}
+add_action('after_setup_theme', 'load_theme_modules');
+
+// 8. Autoloader for classes
+spl_autoload_register(function ($class_name) {
+    $file = get_template_directory() . '/classes/' . $class_name . '.php';
+    if (file_exists($file)) {
+        require_once $file;
+    }
+});
+?&gt;</code></pre>
+                    </div>
+                </section>
+
+                <section class="lesson-section">
+                    <h2>Interactive Exercise</h2>
+                    <div class="exercise-box">
+                        <h3>Practice: Create Template Parts and Shortcodes</h3>
+                        <p>Create a complete template part system with custom shortcodes.</p>
+                        
+                        <div class="code-editor">
+                            <div class="editor-header">
+                                <span>Your Code</span>
+                                <button class="run-code-btn">Run Code</button>
+                            </div>
+                            <textarea id="code-editor" class="code-textarea">
+&lt;?php
+// Create a template part function
+function create_template_part($slug, $name = null, $args = array()) {
+    // Your code here
+}
+
+// Create a custom shortcode for testimonials
+function testimonial_shortcode($atts) {
+    // Your code here
+}
+
+// Create a function to enqueue conditional scripts
+function conditional_scripts() {
+    // Your code here
+}
+
+// Test your functions
+echo "Testing template parts and shortcodes...\n";
+create_template_part('content', 'testimonial', array('title' => 'Test Title'));
+echo do_shortcode('[testimonial author="John Doe" content="Great product!"]');
+conditional_scripts();
+?&gt;</textarea>
+                            <div class="output-area">
+                                <h4>Output:</h4>
+                                <div id="code-output" class="output-content">
+                                    Click "Run Code" to see the result
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="solution-toggle">
+                            <button class="show-solution-btn">Show Solution</button>
+                            <div class="solution" style="display: none;">
+                                <h4>Solution:</h4>
+                                <pre><code class="language-php">
+&lt;?php
+function create_template_part($slug, $name = null, $args = array()) {
+    $templates = array();
+    $name = (string) $name;
+    
+    if ('' !== $name) {
+        $templates[] = "{$slug}-{$name}.php";
+    }
+    $templates[] = "{$slug}.php";
+    
+    $template = locate_template($templates);
+    
+    if ($template) {
+        if (!empty($args) && is_array($args)) {
+            extract($args);
+        }
+        include $template;
+    }
+}
+
+function testimonial_shortcode($atts) {
+    $atts = shortcode_atts(array(
+        'author' => 'Anonymous',
+        'content' => 'No content provided',
+        'rating' => '5'
+    ), $atts);
+    
+    $output = '&lt;div class="testimonial"&gt;';
+    $output .= '&lt;div class="testimonial-content"&gt;' . esc_html($atts['content']) . '&lt;/div&gt;';
+    $output .= '&lt;div class="testimonial-author"&gt;- ' . esc_html($atts['author']) . '&lt;/div&gt;';
+    $output .= '&lt;div class="testimonial-rating"&gt;';
+    for ($i = 1; $i <= 5; $i++) {
+        $star_class = ($i <= $atts['rating']) ? 'star-filled' : 'star-empty';
+        $output .= '&lt;span class="star ' . $star_class . '"&gt;★&lt;/span&gt;';
+    }
+    $output .= '&lt;/div&gt;';
+    $output .= '&lt;/div&gt;';
+    
+    return $output;
+}
+add_shortcode('testimonial', 'testimonial_shortcode');
+
+function conditional_scripts() {
+    if (is_single()) {
+        wp_enqueue_script('single-script', get_template_directory_uri() . '/js/single.js');
+    }
+    
+    if (is_page('contact')) {
+        wp_enqueue_script('contact-script', get_template_directory_uri() . '/js/contact.js');
+    }
+}
+add_action('wp_enqueue_scripts', 'conditional_scripts');
+
+echo "Testing template parts and shortcodes...\n";
+create_template_part('content', 'testimonial', array('title' => 'Test Title'));
+echo do_shortcode('[testimonial author="John Doe" content="Great product!"]');
+conditional_scripts();
+?&gt;</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="lesson-section">
+                    <h2>Key Takeaways</h2>
+                    <div class="takeaways">
+                        <div class="takeaway-item">
+                            <i class="fas fa-check-circle"></i>
+                            <div>
+                                <h4>Template Parts</h4>
+                                <p>Use template parts for modular, reusable components that improve maintainability.</p>
+                            </div>
+                        </div>
+                        <div class="takeaway-item">
+                            <i class="fas fa-check-circle"></i>
+                            <div>
+                                <h4>Custom Functions</h4>
+                                <p>Create utility functions to avoid code duplication and improve organization.</p>
+                            </div>
+                        </div>
+                        <div class="takeaway-item">
+                            <i class="fas fa-check-circle"></i>
+                            <div>
+                                <h4>Shortcodes</h4>
+                                <p>Build custom shortcodes for reusable content blocks that enhance user experience.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <div class="lesson-navigation">
+                    <a href="lesson6.html" class="nav-btn prev-btn">
+                        <i class="fas fa-arrow-left"></i>
+                        Previous Lesson
+                    </a>
+                    <a href="lesson8.html" class="nav-btn next-btn">
+                        Next Lesson
+                        <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+
+            <aside class="lesson-sidebar">
+                <div class="sidebar-section">
+                    <h3>Lesson Progress</h3>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 100%;"></div>
+                    </div>
+                    <p>Complete</p>
+                </div>
+
+                <div class="sidebar-section">
+                    <h3>Quick Navigation</h3>
+                    <ul class="sidebar-nav">
+                        <li><a href="#template-parts">Template Parts</a></li>
+                        <li><a href="#custom-functions">Custom Functions</a></li>
+                        <li><a href="#shortcodes">Custom Shortcodes</a></li>
+                        <li><a href="#enqueuing">Enqueuing Files</a></li>
+                        <li><a href="#template-includes">Template Includes</a></li>
+                        <li><a href="#exercise">Interactive Exercise</a></li>
+                    </ul>
+                </div>
+
+                <div class="sidebar-section">
+                    <h3>Resources</h3>
+                    <ul class="resource-links">
+                        <li><a href="https://developer.wordpress.org/themes/templates/page-templates/" target="_blank">
+                            <i class="fas fa-external-link-alt"></i>
+                            Template Hierarchy
+                        </a></li>
+                        <li><a href="https://developer.wordpress.org/reference/functions/get_template_part/" target="_blank">
+                            <i class="fas fa-external-link-alt"></i>
+                            get_template_part() Reference
+                        </a></li>
+                        <li><a href="https://developer.wordpress.org/reference/functions/add_shortcode/" target="_blank">
+                            <i class="fas fa-external-link-alt"></i>
+                            add_shortcode() Reference
+                        </a></li>
+                    </ul>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <script src="../assets/js/main.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+    <script src="../assets/js/lesson.js"></script>
+</body>
+</html>

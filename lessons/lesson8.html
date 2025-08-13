@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lesson 8: Menus, Widgets & Advanced Features - WP PHP Course</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/lesson.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <a href="../index.html" style="text-decoration: none; color: inherit;">
+                    <i class="fab fa-wordpress"></i>
+                    <span>WP PHP Course</span>
+                </a>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="../index.html" class="nav-link">Home</a></li>
+                <li><a href="../index.html#lessons" class="nav-link">Lessons</a></li>
+                <li><a href="../index.html#exercises" class="nav-link">Exercises</a></li>
+                <li><a href="../index.html#resources" class="nav-link">Resources</a></li>
+            </ul>
+            <div class="hamburger">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </div>
+        </div>
+    </nav>
+
+    <main class="lesson-main">
+        <div class="lesson-container">
+            <div class="lesson-header">
+                <div class="lesson-breadcrumb">
+                    <a href="../index.html">Home</a> / 
+                    <a href="../index.html#lessons">Lessons</a> / 
+                    <span>Lesson 8</span>
+                </div>
+                <h1>Menus, Widgets & Advanced Features</h1>
+                <div class="lesson-meta">
+                    <span><i class="fas fa-clock"></i> 75 minutes</span>
+                    <span><i class="fas fa-star"></i> Advanced</span>
+                    <span><i class="fas fa-book"></i> 4 sections</span>
+                </div>
+            </div>
+
+            <div class="lesson-content">
+                <section class="lesson-section">
+                    <h2>WordPress Menus</h2>
+                    <p>WordPress menus provide a flexible way to manage navigation. You can create multiple menus and display them in different locations throughout your theme.</p>
+                    
+                    <div class="info-box">
+                        <h3><i class="fas fa-info-circle"></i> Key Concepts</h3>
+                        <ul>
+                            <li><strong>Menu Locations:</strong> Different areas where menus can be displayed</li>
+                            <li><strong>Menu Items:</strong> Pages, posts, custom links, and categories</li>
+                            <li><strong>Menu Walker:</strong> Custom class to modify menu output</li>
+                            <li><strong>Dynamic Menus:</strong> Programmatically created menus</li>
+                        </ul>
+                    </div>
+
+                    <h3>Registering Menu Locations</h3>
+                    <div class="code-example">
+                        <pre><code class="language-php">
+&lt;?php
+// Register navigation menus
+function theme_register_menus() {
+    register_nav_menus(array(
+        'primary' => __('Primary Menu', 'theme-text-domain'),
+        'secondary' => __('Secondary Menu', 'theme-text-domain'),
+        'footer' => __('Footer Menu', 'theme-text-domain'),
+        'mobile' => __('Mobile Menu', 'theme-text-domain'),
+        'social' => __('Social Media Menu', 'theme-text-domain')
+    ));
+}
+add_action('init', 'theme_register_menus');
+
+// Display menus in templates
+function display_primary_menu() {
+    if (has_nav_menu('primary')) {
+        wp_nav_menu(array(
+            'theme_location' => 'primary',
+            'menu_class' => 'primary-menu',
+            'container' => 'nav',
+            'container_class' => 'primary-navigation',
+            'fallback_cb' => 'theme_fallback_menu'
+        ));
+    }
+}
+
+// Fallback menu function
+function theme_fallback_menu() {
+    echo '&lt;ul class="primary-menu"&gt;';
+    echo '&lt;li&gt;&lt;a href="' . home_url() . '"&gt;Home&lt;/a&gt;&lt;/li&gt;';
+    wp_list_pages(array(
+        'title_li' => '',
+        'depth' => 1
+    ));
+    echo '&lt;/ul&gt;';
+}
+
+// Custom menu walker for special styling
+class Custom_Menu_Walker extends Walker_Nav_Menu {
+    function start_lvl(&$output, $depth = 0, $args = null) {
+        $indent = str_repeat("\t", $depth);
+        $submenu = ($depth > 0) ? ' sub-menu' : '';
+        $output .= "\n$indent&lt;ul class=\"dropdown-menu$submenu\"&gt;\n";
+    }
+    
+    function start_el(&$output, $item, $depth = 0, $args = null, $id = 0) {
+        $indent = ($depth) ? str_repeat("\t", $depth) : '';
+        
+        $li_attributes = '';
+        $class_names = $value = '';
+        
+        $classes = empty($item->classes) ? array() : (array) $item->classes;
+        $classes[] = 'menu-item-' . $item->ID;
+        
+        if ($args->walker->has_children) {
+            $classes[] = 'dropdown';
+        }
+        
+        $class_names = join(' ', apply_filters('nav_menu_css_class', array_filter($classes), $item, $args));
+        $class_names = ' class="' . esc_attr($class_names) . '"';
+        
+        $id = apply_filters('nav_menu_item_id', 'menu-item-'. $item->ID, $item, $args);
+        $id = strlen($id) ? ' id="' . esc_attr($id) . '"' : '';
+        
+        $output .= $indent . '&lt;li' . $id . $value . $class_names . $li_attributes . '&gt;';
+        
+        $attributes = ! empty($item->attr_title) ? ' title="' . esc_attr($item->attr_title) . '"' : '';
+        $attributes .= ! empty($item->target) ? ' target="' . esc_attr($item->target) . '"' : '';
+        $attributes .= ! empty($item->xfn) ? ' rel="' . esc_attr($item->xfn) . '"' : '';
+        $attributes .= ! empty($item->url) ? ' href="' . esc_attr($item->url) . '"' : '';
+        
+        if ($args->walker->has_children) {
+            $attributes .= ' class="dropdown-toggle" data-toggle="dropdown"';
+        }
+        
+        $item_output = $args->before;
+        $item_output .= '&lt;a' . $attributes . '&gt;';
+        $item_output .= $args->link_before . apply_filters('the_title', $item->title, $item->ID) . $args->link_after;
+        $item_output .= ($args->walker->has_children) ? ' &lt;span class="caret"&gt;&lt;/span&gt;' : '';
+        $item_output .= '&lt;/a&gt;';
+        $item_output .= $args->after;
+        
+        $output .= apply_filters('walker_nav_menu_start_el', $item_output, $item, $depth, $args);
+    }
+}
+
+// Create dynamic menu programmatically
+function create_dynamic_menu() {
+    $menu_name = 'Dynamic Menu';
+    $menu_exists = wp_get_nav_menu_object($menu_name);
+    
+    if (!$menu_exists) {
+        $menu_id = wp_create_nav_menu($menu_name);
+        
+        // Add menu items
+        wp_update_nav_menu_item($menu_id, 0, array(
+            'menu-item-title' => 'Home',
+            'menu-item-url' => home_url('/'),
+            'menu-item-status' => 'publish'
+        ));
+        
+        wp_update_nav_menu_item($menu_id, 0, array(
+            'menu-item-title' => 'About',
+            'menu-item-url' => home_url('/about/'),
+            'menu-item-status' => 'publish'
+        ));
+        
+        wp_update_nav_menu_item($menu_id, 0, array(
+            'menu-item-title' => 'Contact',
+            'menu-item-url' => home_url('/contact/'),
+            'menu-item-status' => 'publish'
+        ));
+        
+        // Assign to menu location
+        $locations = get_theme_mod('nav_menu_locations');
+        $locations['secondary'] = $menu_id;
+        set_theme_mod('nav_menu_locations', $locations);
+    }
+}
+add_action('after_setup_theme', 'create_dynamic_menu');
+?&gt;</code></pre>
+                    </div>
+                </section>
+
+                <section class="lesson-section">
+                    <h2>WordPress Widgets</h2>
+                    <p>Widgets are modular content blocks that can be added to widget areas (sidebars) in your theme. Creating custom widgets allows you to extend functionality.</p>
+
+                    <h3>Registering Widget Areas</h3>
+                    <div class="code-example">
+                        <pre><code class="language-php">
+&lt;?php
+// Register widget areas
+function theme_widgets_init() {
+    register_sidebar(array(
+        'name' => __('Primary Sidebar', 'theme-text-domain'),
+        'id' => 'sidebar-1',
+        'description' => __('Add widgets here to appear in your sidebar.', 'theme-text-domain'),
+        'before_widget' => '&lt;section id="%1$s" class="widget %2$s"&gt;',
+        'after_widget' => '&lt;/section&gt;',
+        'before_title' => '&lt;h2 class="widget-title"&gt;',
+        'after_title' => '&lt;/h2&gt;',
+    ));
+    
+    register_sidebar(array(
+        'name' => __('Footer Widget Area 1', 'theme-text-domain'),
+        'id' => 'footer-1',
+        'description' => __('Add widgets here to appear in footer.', 'theme-text-domain'),
+        'before_widget' => '&lt;div id="%1$s" class="widget %2$s"&gt;',
+        'after_widget' => '&lt;/div&gt;',
+        'before_title' => '&lt;h3 class="widget-title"&gt;',
+        'after_title' => '&lt;/h3&gt;',
+    ));
+    
+    register_sidebar(array(
+        'name' => __('Footer Widget Area 2', 'theme-text-domain'),
+        'id' => 'footer-2',
+        'description' => __('Add widgets here to appear in footer.', 'theme-text-domain'),
+        'before_widget' => '&lt;div id="%1$s" class="widget %2$s"&gt;',
+        'after_widget' => '&lt;/div&gt;',
+        'before_title' => '&lt;h3 class="widget-title"&gt;',
+        'after_title' => '&lt;/h3&gt;',
+    ));
+    
+    register_sidebar(array(
+        'name' => __('Homepage Widget Area', 'theme-text-domain'),
+        'id' => 'homepage-widgets',
+        'description' => __('Add widgets here to appear on homepage.', 'theme-text-domain'),
+        'before_widget' => '&lt;div id="%1$s" class="widget %2$s"&gt;',
+        'after_widget' => '&lt;/div&gt;',
+        'before_title' => '&lt;h2 class="widget-title"&gt;',
+        'after_title' => '&lt;/h2&gt;',
+    ));
+}
+add_action('widgets_init', 'theme_widgets_init');
+
+// Display widget areas in templates
+function display_sidebar() {
+    if (is_active_sidebar('sidebar-1')) {
+        dynamic_sidebar('sidebar-1');
+    }
+}
+
+function display_footer_widgets() {
+    echo '&lt;div class="footer-widgets"&gt;';
+    echo '&lt;div class="container"&gt;';
+    echo '&lt;div class="row"&gt;';
+    
+    if (is_active_sidebar('footer-1')) {
+        echo '&lt;div class="col-md-6"&gt;';
+        dynamic_sidebar('footer-1');
+        echo '&lt;/div&gt;';
+    }
+    
+    if (is_active_sidebar('footer-2')) {
+        echo '&lt;div class="col-md-6"&gt;';
+        dynamic_sidebar('footer-2');
+        echo '&lt;/div&gt;';
+    }
+    
+    echo '&lt;/div&gt;';
+    echo '&lt;/div&gt;';
+    echo '&lt;/div&gt;';
+}
+?&gt;</code></pre>
+                    </div>
+
+                    <h3>Creating Custom Widgets</h3>
+                    <div class="code-example">
+                        <pre><code class="language-php">
+&lt;?php
+// Custom Recent Posts Widget
+class Custom_Recent_Posts_Widget extends WP_Widget {
+    
+    public function __construct() {
+        parent::__construct(
+            'custom_recent_posts',
+            __('Custom Recent Posts', 'theme-text-domain'),
+            array('description' => __('Display recent posts with custom options', 'theme-text-domain'))
+        );
+    }
+    
+    public function widget($args, $instance) {
+        $title = !empty($instance['title']) ? $instance['title'] : '';
+        $number = !empty($instance['number']) ? absint($instance['number']) : 5;
+        $show_date = !empty($instance['show_date']) ? (bool) $instance['show_date'] : false;
+        $show_thumbnail = !empty($instance['show_thumbnail']) ? (bool) $instance['show_thumbnail'] : false;
+        
+        echo $args['before_widget'];
+        
+        if (!empty($title)) {
+            echo $args['before_title'] . esc_html($title) . $args['after_title'];
+        }
+        
+        $recent_posts = get_posts(array(
+            'posts_per_page' => $number,
+            'post_status' => 'publish',
+            'orderby' => 'date',
+            'order' => 'DESC'
+        ));
+        
+        if ($recent_posts) {
+            echo '&lt;ul class="recent-posts-widget"&gt;';
+            foreach ($recent_posts as $post) {
+                echo '&lt;li class="recent-post-item"&gt;';
+                
+                if ($show_thumbnail && has_post_thumbnail($post->ID)) {
+                    echo '&lt;div class="post-thumbnail"&gt;';
+                    echo '&lt;a href="' . get_permalink($post->ID) . '"&gt;';
+                    echo get_the_post_thumbnail($post->ID, 'thumbnail');
+                    echo '&lt;/a&gt;';
+                    echo '&lt;/div&gt;';
+                }
+                
+                echo '&lt;div class="post-content"&gt;';
+                echo '&lt;h4&gt;&lt;a href="' . get_permalink($post->ID) . '"&gt;' . get_the_title($post->ID) . '&lt;/a&gt;&lt;/h4&gt;';
+                
+                if ($show_date) {
+                    echo '&lt;span class="post-date"&gt;' . get_the_date('', $post->ID) . '&lt;/span&gt;';
+                }
+                
+                echo '&lt;/div&gt;';
+                echo '&lt;/li&gt;';
+            }
+            echo '&lt;/ul&gt;';
+        }
+        
+        echo $args['after_widget'];
+    }
+    
+    public function form($instance) {
+        $title = !empty($instance['title']) ? $instance['title'] : '';
+        $number = !empty($instance['number']) ? absint($instance['number']) : 5;
+        $show_date = !empty($instance['show_date']) ? (bool) $instance['show_date'] : false;
+        $show_thumbnail = !empty($instance['show_thumbnail']) ? (bool) $instance['show_thumbnail'] : false;
+        ?&gt;
+        
+        &lt;p&gt;
+            &lt;label for="&lt;?php echo $this-&gt;get_field_id('title'); ?&gt;"&gt;Title:&lt;/label&gt;
+            &lt;input class="widefat" id="&lt;?php echo $this-&gt;get_field_id('title'); ?&gt;" name="&lt;?php echo $this-&gt;get_field_name('title'); ?&gt;" type="text" value="&lt;?php echo esc_attr($title); ?&gt;"&gt;
+        &lt;/p&gt;
+        
+        &lt;p&gt;
+            &lt;label for="&lt;?php echo $this-&gt;get_field_id('number'); ?&gt;"&gt;Number of posts:&lt;/label&gt;
+            &lt;input class="tiny-text" id="&lt;?php echo $this-&gt;get_field_id('number'); ?&gt;" name="&lt;?php echo $this-&gt;get_field_name('number'); ?&gt;" type="number" step="1" min="1" value="&lt;?php echo $number; ?&gt;" size="3"&gt;
+        &lt;/p&gt;
+        
+        &lt;p&gt;
+            &lt;input class="checkbox" type="checkbox" &lt;?php checked($show_date); ?&gt; id="&lt;?php echo $this-&gt;get_field_id('show_date'); ?&gt;" name="&lt;?php echo $this-&gt;get_field_name('show_date'); ?&gt;"&gt;
+            &lt;label for="&lt;?php echo $this-&gt;get_field_id('show_date'); ?&gt;"&gt;Display post date?&lt;/label&gt;
+        &lt;/p&gt;
+        
+        &lt;p&gt;
+            &lt;input class="checkbox" type="checkbox" &lt;?php checked($show_thumbnail); ?&gt; id="&lt;?php echo $this-&gt;get_field_id('show_thumbnail'); ?&gt;" name="&lt;?php echo $this-&gt;get_field_name('show_thumbnail'); ?&gt;"&gt;
+            &lt;label for="&lt;?php echo $this-&gt;get_field_id('show_thumbnail'); ?&gt;"&gt;Display post thumbnail?&lt;/label&gt;
+        &lt;/p&gt;
+        
+        &lt;?php
+    }
+    
+    public function update($new_instance, $old_instance) {
+        $instance = array();
+        $instance['title'] = (!empty($new_instance['title'])) ? strip_tags($new_instance['title']) : '';
+        $instance['number'] = (!empty($new_instance['number'])) ? absint($new_instance['number']) : 5;
+        $instance['show_date'] = (!empty($new_instance['show_date'])) ? 1 : 0;
+        $instance['show_thumbnail'] = (!empty($new_instance['show_thumbnail'])) ? 1 : 0;
+        
+        return $instance;
+    }
+}
+
+// Register custom widgets
+function register_custom_widgets() {
+    register_widget('Custom_Recent_Posts_Widget');
+}
+add_action('widgets_init', 'register_custom_widgets');
+?&gt;</code></pre>
+                    </div>
+                </section>
+
+                <section class="lesson-section">
+                    <h2>Advanced WordPress Features</h2>
+                    <p>WordPress offers many advanced features that can enhance your development workflow and site functionality.</p>
+
+                    <h3>Customizer API</h3>
+                    <div class="code-example">
+                        <pre><code class="language-php">
+&lt;?php
+// Customizer settings
+function theme_customize_register($wp_customize) {
+    // Add section
+    $wp_customize-&gt;add_section('theme_options', array(
+        'title' => __('Theme Options', 'theme-text-domain'),
+        'priority' => 30,
+    ));
+    
+    // Add setting for logo
+    $wp_customize-&gt;add_setting('custom_logo', array(
+        'default' => '',
+        'sanitize_callback' => 'esc_url_raw',
+    ));
+    
+    // Add control for logo
+    $wp_customize-&gt;add_control(new WP_Customize_Image_Control($wp_customize, 'custom_logo', array(
+        'label' => __('Upload Logo', 'theme-text-domain'),
+        'section' => 'theme_options',
+        'settings' => 'custom_logo',
+    )));
+    
+    // Add setting for primary color
+    $wp_customize-&gt;add_setting('primary_color', array(
+        'default' => '#007cba',
+        'sanitize_callback' => 'sanitize_hex_color',
+    ));
+    
+    // Add control for primary color
+    $wp_customize-&gt;add_control(new WP_Customize_Color_Control($wp_customize, 'primary_color', array(
+        'label' => __('Primary Color', 'theme-text-domain'),
+        'section' => 'theme_options',
+        'settings' => 'primary_color',
+    )));
+    
+    // Add setting for footer text
+    $wp_customize-&gt;add_setting('footer_text', array(
+        'default' => '',
+        'sanitize_callback' => 'sanitize_text_field',
+    ));
+    
+    // Add control for footer text
+    $wp_customize-&gt;add_control('footer_text', array(
+        'label' => __('Footer Text', 'theme-text-domain'),
+        'section' => 'theme_options',
+        'type' => 'text',
+    ));
+    
+    // Add setting for social media links
+    $social_networks = array('facebook', 'twitter', 'instagram', 'linkedin');
+    
+    foreach ($social_networks as $network) {
+        $wp_customize-&gt;add_setting("social_{$network}", array(
+            'default' => '',
+            'sanitize_callback' => 'esc_url_raw',
+        ));
+        
+        $wp_customize-&gt;add_control("social_{$network}", array(
+            'label' => ucfirst($network) . ' URL',
+            'section' => 'theme_options',
+            'type' => 'url',
+        ));
+    }
+}
+add_action('customize_register', 'theme_customize_register');
+
+// Output customizer CSS
+function theme_customizer_css() {
+    $primary_color = get_theme_mod('primary_color', '#007cba');
+    ?&gt;
+    &lt;style type="text/css"&gt;
+        :root {
+            --primary-color: &lt;?php echo esc_attr($primary_color); ?&gt;;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+        }
+        
+        .site-header {
+            border-bottom: 3px solid var(--primary-color);
+        }
+    &lt;/style&gt;
+    &lt;?php
+}
+add_action('wp_head', 'theme_customizer_css');
+?&gt;</code></pre>
+                    </div>
+
+                    <h3>Theme Hooks and Filters</h3>
+                    <div class="code-example">
+                        <pre><code class="language-php">
+&lt;?php
+// Add theme support for various features
+function theme_theme_support() {
+    // Add theme support for post thumbnails
+    add_theme_support('post-thumbnails');
+    
+    // Add theme support for title tag
+    add_theme_support('title-tag');
+    
+    // Add theme support for custom logo
+    add_theme_support('custom-logo', array(
+        'height' => 100,
+        'width' => 400,
+        'flex-height' => true,
+        'flex-width' => true,
+    ));
+    
+    // Add theme support for HTML5
+    add_theme_support('html5', array(
+        'search-form',
+        'comment-form',
+        'comment-list',
+        'gallery',
+        'caption',
+        'style',
+        'script',
+    ));
+    
+    // Add theme support for custom background
+    add_theme_support('custom-background', array(
+        'default-color' => 'ffffff',
+        'default-image' => '',
+    ));
+    
+    // Add theme support for custom header
+    add_theme_support('custom-header', array(
+        'default-image' => '',
+        'default-text-color' => '000000',
+        'width' => 1000,
+        'height' => 250,
+        'flex-width' => true,
+        'flex-height' => true,
+    ));
+    
+    // Add theme support for post formats
+    add_theme_support('post-formats', array(
+        'aside',
+        'image',
+        'video',
+        'quote',
+        'link',
+        'gallery',
+        'audio',
+    ));
+    
+    // Add theme support for automatic feed links
+    add_theme_support('automatic-feed-links');
+    
+    // Add theme support for responsive embeds
+    add_theme_support('responsive-embeds');
+    
+    // Add theme support for editor styles
+    add_theme_support('editor-styles');
+    add_editor_style('css/editor-style.css');
+}
+add_action('after_setup_theme', 'theme_theme_support');
+
+// Add custom image sizes
+function theme_image_sizes() {
+    add_image_size('featured-large', 1200, 600, true);
+    add_image_size('featured-medium', 600, 300, true);
+    add_image_size('featured-small', 300, 150, true);
+    add_image_size('sidebar-thumbnail', 150, 150, true);
+}
+add_action('after_setup_theme', 'theme_image_sizes');
+
+// Custom excerpt length
+function theme_excerpt_length($length) {
+    return 20;
+}
+add_filter('excerpt_length', 'theme_excerpt_length');
+
+// Custom excerpt more
+function theme_excerpt_more($more) {
+    return '...';
+}
+add_filter('excerpt_more', 'theme_excerpt_more');
+
+// Add custom body classes
+function theme_body_classes($classes) {
+    // Add class for page template
+    if (is_page_template()) {
+        $classes[] = 'page-template';
+    }
+    
+    // Add class for sidebar
+    if (is_active_sidebar('sidebar-1')) {
+        $classes[] = 'has-sidebar';
+    } else {
+        $classes[] = 'no-sidebar';
+    }
+    
+    // Add class for custom header
+    if (get_header_image()) {
+        $classes[] = 'has-header-image';
+    }
+    
+    return $classes;
+}
+add_filter('body_class', 'theme_body_classes');
+?&gt;</code></pre>
+                    </div>
+                </section>
+
+                <section class="lesson-section">
+                    <h2>Interactive Exercise</h2>
+                    <div class="exercise-box">
+                        <h3>Practice: Create Menus and Widgets</h3>
+                        <p>Create a complete menu system and custom widget for your theme.</p>
+                        
+                        <div class="code-editor">
+                            <div class="editor-header">
+                                <span>Your Code</span>
+                                <button class="run-code-btn">Run Code</button>
+                            </div>
+                            <textarea id="code-editor" class="code-textarea">
+&lt;?php
+// Create a function to register menu locations
+function register_theme_menus() {
+    // Your code here
+}
+
+// Create a custom widget class
+class Custom_Social_Widget extends WP_Widget {
+    // Your code here
+}
+
+// Create a function to register widgets
+function register_theme_widgets() {
+    // Your code here
+}
+
+// Test your functions
+register_theme_menus();
+register_theme_widgets();
+echo "Menus and widgets registered successfully!\n";
+?&gt;</textarea>
+                            <div class="output-area">
+                                <h4>Output:</h4>
+                                <div id="code-output" class="output-content">
+                                    Click "Run Code" to see the result
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="solution-toggle">
+                            <button class="show-solution-btn">Show Solution</button>
+                            <div class="solution" style="display: none;">
+                                <h4>Solution:</h4>
+                                <pre><code class="language-php">
+&lt;?php
+function register_theme_menus() {
+    register_nav_menus(array(
+        'primary' => 'Primary Menu',
+        'footer' => 'Footer Menu',
+        'mobile' => 'Mobile Menu'
+    ));
+}
+
+class Custom_Social_Widget extends WP_Widget {
+    public function __construct() {
+        parent::__construct(
+            'custom_social_widget',
+            'Social Media Widget',
+            array('description' => 'Display social media links')
+        );
+    }
+    
+    public function widget($args, $instance) {
+        echo $args['before_widget'];
+        echo $args['before_title'] . 'Follow Us' . $args['after_title'];
+        
+        $social_links = array(
+            'facebook' => get_theme_mod('social_facebook'),
+            'twitter' => get_theme_mod('social_twitter'),
+            'instagram' => get_theme_mod('social_instagram')
+        );
+        
+        echo '&lt;div class="social-widget"&gt;';
+        foreach ($social_links as $network => $url) {
+            if (!empty($url)) {
+                echo '&lt;a href="' . esc_url($url) . '" class="social-link ' . $network . '"&gt;';
+                echo '&lt;i class="fab fa-' . $network . '"&gt;&lt;/i&gt;';
+                echo '&lt;/a&gt;';
+            }
+        }
+        echo '&lt;/div&gt;';
+        
+        echo $args['after_widget'];
+    }
+    
+    public function form($instance) {
+        echo '&lt;p&gt;This widget displays social media links from theme customizer.&lt;/p&gt;';
+    }
+    
+    public function update($new_instance, $old_instance) {
+        return $new_instance;
+    }
+}
+
+function register_theme_widgets() {
+    register_widget('Custom_Social_Widget');
+}
+
+register_theme_menus();
+register_theme_widgets();
+echo "Menus and widgets registered successfully!\n";
+?&gt;</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="lesson-section">
+                    <h2>Key Takeaways</h2>
+                    <div class="takeaways">
+                        <div class="takeaway-item">
+                            <i class="fas fa-check-circle"></i>
+                            <div>
+                                <h4>Menu Management</h4>
+                                <p>Use WordPress menus for flexible navigation that users can customize through the admin.</p>
+                            </div>
+                        </div>
+                        <div class="takeaway-item">
+                            <i class="fas fa-check-circle"></i>
+                            <div>
+                                <h4>Widget Areas</h4>
+                                <p>Create widget areas to allow users to add content blocks to different parts of your theme.</p>
+                            </div>
+                        </div>
+                        <div class="takeaway-item">
+                            <i class="fas fa-check-circle"></i>
+                            <div>
+                                <h4>Customizer Integration</h4>
+                                <p>Use the Customizer API to provide theme options that users can preview in real-time.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <div class="lesson-navigation">
+                    <a href="lesson7.html" class="nav-btn prev-btn">
+                        <i class="fas fa-arrow-left"></i>
+                        Previous Lesson
+                    </a>
+                    <a href="../index.html" class="nav-btn next-btn">
+                        Back to Course
+                        <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+
+            <aside class="lesson-sidebar">
+                <div class="sidebar-section">
+                    <h3>Lesson Progress</h3>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 100%;"></div>
+                    </div>
+                    <p>Complete</p>
+                </div>
+
+                <div class="sidebar-section">
+                    <h3>Quick Navigation</h3>
+                    <ul class="sidebar-nav">
+                        <li><a href="#menus">WordPress Menus</a></li>
+                        <li><a href="#widgets">WordPress Widgets</a></li>
+                        <li><a href="#customizer">Customizer API</a></li>
+                        <li><a href="#theme-support">Theme Support</a></li>
+                        <li><a href="#exercise">Interactive Exercise</a></li>
+                    </ul>
+                </div>
+
+                <div class="sidebar-section">
+                    <h3>Resources</h3>
+                    <ul class="resource-links">
+                        <li><a href="https://developer.wordpress.org/themes/functionality/navigation-menus/" target="_blank">
+                            <i class="fas fa-external-link-alt"></i>
+                            Navigation Menus
+                        </a></li>
+                        <li><a href="https://developer.wordpress.org/themes/functionality/widgets/" target="_blank">
+                            <i class="fas fa-external-link-alt"></i>
+                            Widgets API
+                        </a></li>
+                        <li><a href="https://developer.wordpress.org/themes/customize-api/" target="_blank">
+                            <i class="fas fa-external-link-alt"></i>
+                            Customizer API
+                        </a></li>
+                    </ul>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <script src="../assets/js/main.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+    <script src="../assets/js/lesson.js"></script>
+</body>
+</html>

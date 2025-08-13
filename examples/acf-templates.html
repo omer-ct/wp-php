@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ACF Templates - Professional Examples</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/lesson.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <a href="../index.html" style="text-decoration: none; color: inherit;">
+                    <i class="fab fa-wordpress"></i>
+                    <span>WP PHP Course</span>
+                </a>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="../index.html" class="nav-link">Home</a></li>
+                <li><a href="../index.html#lessons" class="nav-link">Lessons</a></li>
+                <li><a href="../index.html#examples" class="nav-link">Examples</a></li>
+                <li><a href="../index.html#resources" class="nav-link">Resources</a></li>
+            </ul>
+            <div class="hamburger">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </div>
+        </div>
+    </nav>
+
+    <main class="lesson-main">
+        <div class="lesson-container">
+            <div class="lesson-header">
+                <div class="lesson-breadcrumb">
+                    <a href="../index.html">Home</a> / 
+                    <a href="../index.html#examples">Examples</a> / 
+                    <span>ACF Templates</span>
+                </div>
+                <h1>Advanced Custom Fields (ACF) Templates</h1>
+                <div class="lesson-meta">
+                    <span><i class="fas fa-clock"></i> Professional Examples</span>
+                    <span><i class="fas fa-star"></i> Advanced</span>
+                    <span><i class="fas fa-code"></i> 3 Field Groups</span>
+                </div>
+            </div>
+
+            <div class="lesson-content">
+                <section class="lesson-section">
+                    <h2>Professional ACF Field Configurations</h2>
+                    <p>These examples demonstrate how to create comprehensive Advanced Custom Fields configurations for professional WordPress themes. Each field group includes proper validation, conditional logic, and template functions for rendering.</p>
+                    
+                    <div class="info-box">
+                        <h3><i class="fas fa-info-circle"></i> Key Features</h3>
+                        <ul>
+                            <li>Professional field group configurations</li>
+                            <li>Conditional logic and validation</li>
+                            <li>Template functions for rendering</li>
+                            <li>Best practices for ACF development</li>
+                        </ul>
+                    </div>
+                </section>
+
+                <section class="lesson-section">
+                    <h2>1. Hero Section Field Group</h2>
+                    <p>A comprehensive hero section configuration with flexible background options, content management, and overlay settings.</p>
+                    
+                    <div class="code-example">
+                        <h3>Field Group Configuration</h3>
+                        <pre><code class="language-php">
+function acf_hero_section_fields() {
+    if (function_exists('acf_add_local_field_group')) {
+        acf_add_local_field_group(array(
+            'key' => 'group_hero_section',
+            'title' => 'Hero Section',
+            'fields' => array(
+                array(
+                    'key' => 'field_hero_layout',
+                    'label' => 'Hero Layout',
+                    'name' => 'hero_layout',
+                    'type' => 'select',
+                    'choices' => array(
+                        'full_width' => 'Full Width',
+                        'contained' => 'Contained',
+                        'split' => 'Split Layout'
+                    ),
+                    'default_value' => 'full_width',
+                ),
+                array(
+                    'key' => 'field_hero_background',
+                    'label' => 'Background',
+                    'name' => 'hero_background',
+                    'type' => 'group',
+                    'sub_fields' => array(
+                        array(
+                            'key' => 'field_hero_bg_type',
+                            'label' => 'Background Type',
+                            'name' => 'bg_type',
+                            'type' => 'radio',
+                            'choices' => array(
+                                'image' => 'Image',
+                                'video' => 'Video',
+                                'color' => 'Solid Color',
+                                'gradient' => 'Gradient'
+                            ),
+                            'default_value' => 'image',
+                        ),
+                        // Conditional fields based on background type
+                        array(
+                            'key' => 'field_hero_bg_image',
+                            'label' => 'Background Image',
+                            'name' => 'bg_image',
+                            'type' => 'image',
+                            'conditional_logic' => array(
+                                array(
+                                    array(
+                                        'field' => 'field_hero_bg_type',
+                                        'operator' => '==',
+                                        'value' => 'image',
+                                    ),
+                                ),
+                            ),
+                        ),
+                    ),
+                ),
+                array(
+                    'key' => 'field_hero_content',
+                    'label' => 'Hero Content',
+                    'name' => 'hero_content',
+                    'type' => 'group',
+                    'sub_fields' => array(
+                        array(
+                            'key' => 'field_hero_title',
+                            'label' => 'Title',
+                            'name' => 'title',
+                            'type' => 'text',
+                            'required' => 1,
+                        ),
+                        array(
+                            'key' => 'field_hero_buttons',
+                            'label' => 'Call to Action Buttons',
+                            'name' => 'buttons',
+                            'type' => 'repeater',
+                            'max' => 3,
+                            'sub_fields' => array(
+                                array(
+                                    'key' => 'field_hero_button_text',
+                                    'label' => 'Button Text',
+                                    'name' => 'text',
+                                    'type' => 'text',
+                                    'required' => 1,
+                                ),
+                                array(
+                                    'key' => 'field_hero_button_url',
+                                    'label' => 'Button URL',
+                                    'name' => 'url',
+                                    'type' => 'link',
+                                    'required' => 1,
+                                ),
+                            ),
+                        ),
+                    ),
+                ),
+            ),
+            'location' => array(
+                array(
+                    array(
+                        'param' => 'post_type',
+                        'operator' => '==',
+                        'value' => 'page',
+                    ),
+                ),
+            ),
+            'active' => true,
+        ));
+    }
+}</code></pre>
+                        
+                        <h3>Template Function for Rendering</h3>
+                        <pre><code class="language-php">
+function render_hero_section($post_id = null) {
+    $hero = get_hero_section_data($post_id);
+    
+    if (!$hero['content']['title']) {
+        return;
+    }
+    
+    $layout_class = 'hero-section hero-' . $hero['layout'];
+    
+    ?>
+    <section class="<?php echo esc_attr($layout_class); ?>">
+        <?php if ($hero['background']): ?>
+            <div class="hero-background">
+                <?php
+                switch ($hero['background']['bg_type']) {
+                    case 'image':
+                        if ($hero['background']['bg_image']) {
+                            echo wp_get_attachment_image(
+                                $hero['background']['bg_image']['ID'],
+                                'full',
+                                false,
+                                array('class' => 'hero-bg-image')
+                            );
+                        }
+                        break;
+                    case 'video':
+                        if ($hero['background']['bg_video']) {
+                            ?>
+                            <video class="hero-bg-video" autoplay muted loop>
+                                <source src="<?php echo esc_url($hero['background']['bg_video']['url']); ?>" type="video/mp4">
+                            </video>
+                            <?php
+                        }
+                        break;
+                }
+                ?>
+            </div>
+        <?php endif; ?>
+        
+        <div class="hero-content">
+            <div class="container">
+                <?php if ($hero['content']['title']): ?>
+                    <h1 class="hero-title"><?php echo esc_html($hero['content']['title']); ?></h1>
+                <?php endif; ?>
+                
+                <?php if ($hero['content']['buttons']): ?>
+                    <div class="hero-buttons">
+                        <?php foreach ($hero['content']['buttons'] as $button): ?>
+                            <a href="<?php echo esc_url($button['url']); ?>" 
+                               class="btn btn-primary">
+                                <?php echo esc_html($button['text']); ?>
+                            </a>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
+            </div>
+        </div>
+    </section>
+    <?php
+}</code></pre>
+                    </div>
+                </section>
+
+                <section class="lesson-section">
+                    <h2>2. Team Member Profile Field Group</h2>
+                    <p>Complete team member profile with position, department, bio, skills, contact information, social media links, and achievements.</p>
+                    
+                    <div class="code-example">
+                        <h3>Field Group Configuration</h3>
+                        <pre><code class="language-php">
+function acf_team_member_fields() {
+    if (function_exists('acf_add_local_field_group')) {
+        acf_add_local_field_group(array(
+            'key' => 'group_team_member',
+            'title' => 'Team Member Profile',
+            'fields' => array(
+                array(
+                    'key' => 'field_team_position',
+                    'label' => 'Position/Title',
+                    'name' => 'position',
+                    'type' => 'text',
+                    'required' => 1,
+                ),
+                array(
+                    'key' => 'field_team_department',
+                    'label' => 'Department',
+                    'name' => 'department',
+                    'type' => 'select',
+                    'choices' => array(
+                        'executive' => 'Executive',
+                        'marketing' => 'Marketing',
+                        'sales' => 'Sales',
+                        'development' => 'Development',
+                        'design' => 'Design',
+                        'support' => 'Support',
+                        'hr' => 'Human Resources',
+                    ),
+                ),
+                array(
+                    'key' => 'field_team_bio',
+                    'label' => 'Biography',
+                    'name' => 'bio',
+                    'type' => 'wysiwyg',
+                    'tabs' => 'all',
+                    'toolbar' => 'full',
+                    'media_upload' => 1,
+                ),
+                array(
+                    'key' => 'field_team_skills',
+                    'label' => 'Skills & Expertise',
+                    'name' => 'skills',
+                    'type' => 'repeater',
+                    'sub_fields' => array(
+                        array(
+                            'key' => 'field_team_skill_name',
+                            'label' => 'Skill Name',
+                            'name' => 'skill_name',
+                            'type' => 'text',
+                        ),
+                        array(
+                            'key' => 'field_team_skill_level',
+                            'label' => 'Skill Level',
+                            'name' => 'skill_level',
+                            'type' => 'range',
+                            'min' => 1,
+                            'max' => 10,
+                            'step' => 1,
+                            'default_value' => 5,
+                        ),
+                    ),
+                ),
+                array(
+                    'key' => 'field_team_social_media',
+                    'label' => 'Social Media',
+                    'name' => 'social_media',
+                    'type' => 'repeater',
+                    'sub_fields' => array(
+                        array(
+                            'key' => 'field_team_social_platform',
+                            'label' => 'Platform',
+                            'name' => 'platform',
+                            'type' => 'select',
+                            'choices' => array(
+                                'twitter' => 'Twitter',
+                                'facebook' => 'Facebook',
+                                'instagram' => 'Instagram',
+                                'linkedin' => 'LinkedIn',
+                                'github' => 'GitHub',
+                            ),
+                        ),
+                        array(
+                            'key' => 'field_team_social_url',
+                            'label' => 'Profile URL',
+                            'name' => 'url',
+                            'type' => 'url',
+                        ),
+                    ),
+                ),
+            ),
+            'location' => array(
+                array(
+                    array(
+                        'param' => 'post_type',
+                        'operator' => '==',
+                        'value' => 'team_member',
+                    ),
+                ),
+            ),
+            'active' => true,
+        ));
+    }
+}</code></pre>
+                        
+                        <h3>Template Function for Team Member Cards</h3>
+                        <pre><code class="language-php">
+function render_team_member_card($post_id = null) {
+    $member = get_team_member_data($post_id);
+    $post_id = $post_id ?: get_the_ID();
+    
+    ?>
+    <div class="team-member-card">
+        <div class="member-image">
+            <?php if (has_post_thumbnail($post_id)): ?>
+                <?php echo get_the_post_thumbnail($post_id, 'medium'); ?>
+            <?php endif; ?>
+        </div>
+        
+        <div class="member-info">
+            <h3 class="member-name"><?php echo get_the_title($post_id); ?></h3>
+            
+            <?php if ($member['position']): ?>
+                <p class="member-position"><?php echo esc_html($member['position']); ?></p>
+            <?php endif; ?>
+            
+            <?php if ($member['department']): ?>
+                <span class="member-department"><?php echo esc_html(ucfirst($member['department'])); ?></span>
+            <?php endif; ?>
+            
+            <?php if ($member['bio']): ?>
+                <div class="member-bio">
+                    <?php echo wp_kses_post(wp_trim_words($member['bio'], 20)); ?>
+                </div>
+            <?php endif; ?>
+            
+            <?php if ($member['social_media']): ?>
+                <div class="member-social">
+                    <?php foreach ($member['social_media'] as $social): ?>
+                        <a href="<?php echo esc_url($social['url']); ?>" 
+                           class="social-link <?php echo esc_attr($social['platform']); ?>"
+                           target="_blank" rel="noopener">
+                            <i class="fab fa-<?php echo esc_attr($social['platform']); ?>"></i>
+                        </a>
+                    <?php endforeach; ?>
+                </div>
+            <?php endif; ?>
+        </div>
+    </div>
+    <?php
+}</code></pre>
+                    </div>
+                </section>
+
+                <section class="lesson-section">
+                    <h2>3. Product Information Field Group</h2>
+                    <p>E-commerce product fields with basic information, gallery, variations, specifications, and customer reviews.</p>
+                    
+                    <div class="code-example">
+                        <h3>Field Group Configuration</h3>
+                        <pre><code class="language-php">
+function acf_product_fields() {
+    if (function_exists('acf_add_local_field_group')) {
+        acf_add_local_field_group(array(
+            'key' => 'group_product_info',
+            'title' => 'Product Information',
+            'fields' => array(
+                array(
+                    'key' => 'field_product_basic_info',
+                    'label' => 'Basic Information',
+                    'name' => 'basic_info',
+                    'type' => 'group',
+                    'sub_fields' => array(
+                        array(
+                            'key' => 'field_product_sku',
+                            'label' => 'SKU',
+                            'name' => 'sku',
+                            'type' => 'text',
+                            'required' => 1,
+                        ),
+                        array(
+                            'key' => 'field_product_price',
+                            'label' => 'Price',
+                            'name' => 'price',
+                            'type' => 'number',
+                            'required' => 1,
+                            'min' => 0,
+                            'step' => '0.01',
+                        ),
+                        array(
+                            'key' => 'field_product_sale_price',
+                            'label' => 'Sale Price',
+                            'name' => 'sale_price',
+                            'type' => 'number',
+                            'min' => 0,
+                            'step' => '0.01',
+                        ),
+                        array(
+                            'key' => 'field_product_dimensions',
+                            'label' => 'Dimensions',
+                            'name' => 'dimensions',
+                            'type' => 'group',
+                            'sub_fields' => array(
+                                array(
+                                    'key' => 'field_product_length',
+                                    'label' => 'Length (cm)',
+                                    'name' => 'length',
+                                    'type' => 'number',
+                                    'min' => 0,
+                                ),
+                                array(
+                                    'key' => 'field_product_width',
+                                    'label' => 'Width (cm)',
+                                    'name' => 'width',
+                                    'type' => 'number',
+                                    'min' => 0,
+                                ),
+                                array(
+                                    'key' => 'field_product_height',
+                                    'label' => 'Height (cm)',
+                                    'name' => 'height',
+                                    'type' => 'number',
+                                    'min' => 0,
+                                ),
+                            ),
+                        ),
+                    ),
+                ),
+                array(
+                    'key' => 'field_product_gallery',
+                    'label' => 'Product Gallery',
+                    'name' => 'gallery',
+                    'type' => 'gallery',
+                    'return_format' => 'array',
+                    'preview_size' => 'medium',
+                    'insert' => 'append',
+                    'library' => 'all',
+                ),
+                array(
+                    'key' => 'field_product_variations',
+                    'label' => 'Product Variations',
+                    'name' => 'variations',
+                    'type' => 'repeater',
+                    'sub_fields' => array(
+                        array(
+                            'key' => 'field_product_variation_name',
+                            'label' => 'Variation Name',
+                            'name' => 'name',
+                            'type' => 'text',
+                        ),
+                        array(
+                            'key' => 'field_product_variation_price',
+                            'label' => 'Variation Price',
+                            'name' => 'price',
+                            'type' => 'number',
+                            'min' => 0,
+                            'step' => '0.01',
+                        ),
+                        array(
+                            'key' => 'field_product_variation_stock',
+                            'label' => 'Stock Quantity',
+                            'name' => 'stock',
+                            'type' => 'number',
+                            'min' => 0,
+                        ),
+                    ),
+                ),
+                array(
+                    'key' => 'field_product_specifications',
+                    'label' => 'Specifications',
+                    'name' => 'specifications',
+                    'type' => 'repeater',
+                    'sub_fields' => array(
+                        array(
+                            'key' => 'field_product_spec_name',
+                            'label' => 'Specification Name',
+                            'name' => 'name',
+                            'type' => 'text',
+                        ),
+                        array(
+                            'key' => 'field_product_spec_value',
+                            'label' => 'Specification Value',
+                            'name' => 'value',
+                            'type' => 'text',
+                        ),
+                    ),
+                ),
+            ),
+            'location' => array(
+                array(
+                    array(
+                        'param' => 'post_type',
+                        'operator' => '==',
+                        'value' => 'product',
+                    ),
+                ),
+            ),
+            'active' => true,
+        ));
+    }
+}</code></pre>
+                    </div>
+                </section>
+
+                <section class="lesson-section">
+                    <h2>Implementation Guide</h2>
+                    
+                    <div class="info-box">
+                        <h3><i class="fas fa-lightbulb"></i> Best Practices</h3>
+                        <ul>
+                            <li><strong>Field Keys:</strong> Always use unique, descriptive field keys</li>
+                            <li><strong>Validation:</strong> Add required fields and validation rules</li>
+                            <li><strong>Conditional Logic:</strong> Use conditional logic to show/hide fields based on user selections</li>
+                            <li><strong>Return Format:</strong> Choose appropriate return formats (array, ID, URL)</li>
+                            <li><strong>Template Functions:</strong> Create helper functions for rendering ACF data</li>
+                        </ul>
+                    </div>
+
+                    <div class="code-example">
+                        <h3>How to Use These Field Groups</h3>
+                        <pre><code class="language-php">
+// 1. Add the field group functions to your theme's functions.php
+require_once get_template_directory() . '/includes/acf-templates.php';
+
+// 2. Initialize the field groups
+add_action('acf/init', 'acf_hero_section_fields');
+add_action('acf/init', 'acf_team_member_fields');
+add_action('acf/init', 'acf_product_fields');
+
+// 3. Use in your templates
+if (is_page()) {
+    render_hero_section();
+}
+
+// 4. For team members
+if (is_singular('team_member')) {
+    render_team_member_card();
+}
+
+// 5. For products
+if (is_singular('product')) {
+    $product_info = get_field('basic_info');
+    $gallery = get_field('gallery');
+    $variations = get_field('variations');
+}</code></pre>
+                    </div>
+                </section>
+
+                <div class="lesson-navigation">
+                    <a href="../index.html#examples" class="nav-btn prev-btn">
+                        <i class="fas fa-arrow-left"></i>
+                        Back to Examples
+                    </a>
+                    <a href="facetwp-examples.html" class="nav-btn next-btn">
+                        FacetWP Examples
+                        <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+
+            <aside class="lesson-sidebar">
+                <div class="sidebar-section">
+                    <h3>Field Groups</h3>
+                    <ul class="sidebar-list">
+                        <li><i class="fas fa-star"></i> Hero Section</li>
+                        <li><i class="fas fa-users"></i> Team Member Profile</li>
+                        <li><i class="fas fa-shopping-cart"></i> Product Information</li>
+                    </ul>
+                </div>
+
+                <div class="sidebar-section">
+                    <h3>Field Types Used</h3>
+                    <ul class="sidebar-list">
+                        <li>Text & Textarea</li>
+                        <li>Select & Radio</li>
+                        <li>Image & Gallery</li>
+                        <li>Repeater</li>
+                        <li>Group</li>
+                        <li>Link</li>
+                        <li>Color Picker</li>
+                        <li>Range</li>
+                        <li>WYSIWYG Editor</li>
+                    </ul>
+                </div>
+
+                <div class="sidebar-section">
+                    <h3>Key Features</h3>
+                    <ul class="sidebar-list">
+                        <li>Conditional Logic</li>
+                        <li>Field Validation</li>
+                        <li>Template Functions</li>
+                        <li>Professional Structure</li>
+                        <li>Best Practices</li>
+                    </ul>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <script src="../assets/js/main.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+    <script src="../assets/js/lesson.js"></script>
+</body>
+</html>

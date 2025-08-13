@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FacetWP Integration - Professional Examples</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/lesson.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <a href="../index.html" style="text-decoration: none; color: inherit;">
+                    <i class="fab fa-wordpress"></i>
+                    <span>WP PHP Course</span>
+                </a>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="../index.html" class="nav-link">Home</a></li>
+                <li><a href="../index.html#lessons" class="nav-link">Lessons</a></li>
+                <li><a href="../index.html#examples" class="nav-link">Examples</a></li>
+                <li><a href="../index.html#resources" class="nav-link">Resources</a></li>
+            </ul>
+            <div class="hamburger">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </div>
+        </div>
+    </nav>
+
+    <main class="lesson-main">
+        <div class="lesson-container">
+            <div class="lesson-header">
+                <div class="lesson-breadcrumb">
+                    <a href="../index.html">Home</a> / 
+                    <a href="../index.html#examples">Examples</a> / 
+                    <span>FacetWP Integration</span>
+                </div>
+                <h1>FacetWP Professional Integration</h1>
+                <div class="lesson-meta">
+                    <span><i class="fas fa-clock"></i> Professional Examples</span>
+                    <span><i class="fas fa-star"></i> Advanced</span>
+                    <span><i class="fas fa-code"></i> 4 Custom Facets</span>
+                </div>
+            </div>
+
+            <div class="lesson-content">
+                <section class="lesson-section">
+                    <h2>Advanced FacetWP Integration</h2>
+                    <p>These examples demonstrate how to create custom FacetWP facets, templates, and advanced filtering functionality for professional WordPress websites. Learn to build powerful search and filtering systems.</p>
+                    
+                    <div class="info-box">
+                        <h3><i class="fas fa-info-circle"></i> Key Features</h3>
+                        <ul>
+                            <li>Custom facet types with advanced functionality</li>
+                            <li>Professional template rendering</li>
+                            <li>AJAX-powered filtering and search</li>
+                            <li>Integration with ACF and custom fields</li>
+                            <li>Performance optimization techniques</li>
+                        </ul>
+                    </div>
+                </section>
+
+                <section class="lesson-section">
+                    <h2>1. Custom Facet Types</h2>
+                    <p>Create custom facet types that extend FacetWP's functionality with advanced filtering options.</p>
+                    
+                    <div class="code-example">
+                        <h3>Price Range Facet</h3>
+                        <pre><code class="language-php">
+class Price_Range_Facet {
+    
+    function __construct() {
+        add_filter('facetwp_facet_types', array($this, 'register_facet_type'));
+        add_filter('facetwp_facet_html', array($this, 'render_facet'), 10, 2);
+        add_filter('facetwp_indexer_query_args', array($this, 'index_price_field'));
+    }
+    
+    function register_facet_type($facet_types) {
+        $facet_types['price_range'] = array(
+            'label' => 'Price Range',
+            'description' => 'Custom price range slider with min/max inputs',
+            'fields' => array(
+                'source_other' => array(
+                    'label' => 'Price Field',
+                    'notes' => 'Enter the ACF field name for price',
+                    'html' => '<input type="text" class="facet-source-other" value="{{source_other}}" />'
+                ),
+                'range_min' => array(
+                    'label' => 'Minimum Price',
+                    'notes' => 'Set the minimum price value',
+                    'html' => '<input type="number" class="facet-range-min" value="{{range_min}}" />'
+                ),
+                'range_max' => array(
+                    'label' => 'Maximum Price',
+                    'notes' => 'Set the maximum price value',
+                    'html' => '<input type="number" class="facet-range-max" value="{{range_max}}" />'
+                ),
+                'step' => array(
+                    'label' => 'Step Value',
+                    'notes' => 'Price increment step',
+                    'html' => '<input type="number" class="facet-step" value="{{step}}" />'
+                )
+            )
+        );
+        return $facet_types;
+    }
+    
+    function render_facet($output, $params) {
+        if ($params['facet']['type'] !== 'price_range') {
+            return $output;
+        }
+        
+        $facet = $params['facet'];
+        $values = $params['values'];
+        
+        // Get current values
+        $current_min = isset($_GET['fwp_' . $facet['name'] . '_min']) ? $_GET['fwp_' . $facet['name'] . '_min'] : $facet['range_min'];
+        $current_max = isset($_GET['fwp_' . $facet['name'] . '_max']) ? $_GET['fwp_' . $facet['name'] . '_max'] : $facet['range_max'];
+        
+        ob_start();
+        ?>
+        <div class="facetwp-price-range" data-facet="<?php echo esc_attr($facet['name']); ?>">
+            <div class="price-inputs">
+                <input type="number" 
+                       class="price-min" 
+                       value="<?php echo esc_attr($current_min); ?>"
+                       min="<?php echo esc_attr($facet['range_min']); ?>"
+                       max="<?php echo esc_attr($facet['range_max']); ?>"
+                       step="<?php echo esc_attr($facet['step']); ?>"
+                       placeholder="Min Price" />
+                
+                <span class="price-separator">-</span>
+                
+                <input type="number" 
+                       class="price-max" 
+                       value="<?php echo esc_attr($current_max); ?>"
+                       min="<?php echo esc_attr($facet['range_min']); ?>"
+                       max="<?php echo esc_attr($facet['range_max']); ?>"
+                       step="<?php echo esc_attr($facet['step']); ?>"
+                       placeholder="Max Price" />
+            </div>
+            
+            <div class="price-slider" 
+                 data-min="<?php echo esc_attr($facet['range_min']); ?>"
+                 data-max="<?php echo esc_attr($facet['range_max']); ?>"
+                 data-step="<?php echo esc_attr($facet['step']); ?>">
+            </div>
+        </div>
+        
+        <script>
+        jQuery(document).ready(function($) {
+            $('.facetwp-price-range').each(function() {
+                var $container = $(this);
+                var facetName = $container.data('facet');
+                var $minInput = $container.find('.price-min');
+                var $maxInput = $container.find('.price-max');
+                var $slider = $container.find('.price-slider');
+                
+                // Initialize slider
+                $slider.slider({
+                    range: true,
+                    min: parseInt($slider.data('min')),
+                    max: parseInt($slider.data('max')),
+                    step: parseInt($slider.data('step')),
+                    values: [parseInt($minInput.val()), parseInt($maxInput.val())],
+                    slide: function(event, ui) {
+                        $minInput.val(ui.values[0]);
+                        $maxInput.val(ui.values[1]);
+                    },
+                    stop: function(event, ui) {
+                        FWP.auto_refresh = false;
+                        FWP.facets[facetName] = ui.values[0] + ',' + ui.values[1];
+                        FWP.refresh();
+                    }
+                });
+                
+                // Handle input changes
+                $minInput.add($maxInput).on('change', function() {
+                    var minVal = parseInt($minInput.val());
+                    var maxVal = parseInt($maxInput.val());
+                    
+                    $slider.slider('values', [minVal, maxVal]);
+                    
+                    FWP.auto_refresh = false;
+                    FWP.facets[facetName] = minVal + ',' + maxVal;
+                    FWP.refresh();
+                });
+            });
+        });
+        </script>
+        <?php
+        return ob_get_clean();
+    }
+    
+    function index_price_field($args) {
+        // Add custom price field to indexer
+        if (isset($args['post_type']) && $args['post_type'] === 'product') {
+            $args['meta_query'][] = array(
+                'key' => 'price',
+                'compare' => 'EXISTS'
+            );
+        }
+        return $args;
+    }
+}
+
+new Price_Range_Facet();</code></pre>
+                        
+                        <h3>Rating Facet</h3>
+                        <pre><code class="language-php">
+class Rating_Facet {
+    
+    function __construct() {
+        add_filter('facetwp_facet_types', array($this, 'register_facet_type'));
+        add_filter('facetwp_facet_html', array($this, 'render_facet'), 10, 2);
+    }
+    
+    function register_facet_type($facet_types) {
+        $facet_types['rating'] = array(
+            'label' => 'Rating Filter',
+            'description' => 'Star rating filter with visual stars',
+            'fields' => array(
+                'source_other' => array(
+                    'label' => 'Rating Field',
+                    'notes' => 'Enter the ACF field name for rating',
+                    'html' => '<input type="text" class="facet-source-other" value="{{source_other}}" />'
+                ),
+                'rating_max' => array(
+                    'label' => 'Maximum Rating',
+                    'notes' => 'Maximum number of stars (default: 5)',
+                    'html' => '<input type="number" class="facet-rating-max" value="{{rating_max}}" />'
+                )
+            )
+        );
+        return $facet_types;
+    }
+    
+    function render_facet($output, $params) {
+        if ($params['facet']['type'] !== 'rating') {
+            return $output;
+        }
+        
+        $facet = $params['facet'];
+        $values = $params['values'];
+        $max_rating = isset($facet['rating_max']) ? $facet['rating_max'] : 5;
+        
+        ob_start();
+        ?>
+        <div class="facetwp-rating" data-facet="<?php echo esc_attr($facet['name']); ?>">
+            <?php for ($i = $max_rating; $i >= 1; $i--): ?>
+                <div class="rating-option" data-rating="<?php echo $i; ?>">
+                    <div class="stars">
+                        <?php for ($star = 1; $star <= $max_rating; $star++): ?>
+                            <i class="fas fa-star <?php echo $star <= $i ? 'filled' : 'empty'; ?>"></i>
+                        <?php endfor; ?>
+                    </div>
+                    <span class="rating-text"><?php echo $i; ?>+ stars</span>
+                    <span class="rating-count">(<?php echo isset($values[$i]) ? $values[$i] : 0; ?>)</span>
+                </div>
+            <?php endfor; ?>
+        </div>
+        
+        <style>
+        .facetwp-rating .rating-option {
+            display: flex;
+            align-items: center;
+            padding: 8px 0;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        
+        .facetwp-rating .rating-option:hover {
+            background-color: #f5f5f5;
+        }
+        
+        .facetwp-rating .stars {
+            margin-right: 10px;
+        }
+        
+        .facetwp-rating .stars .fa-star {
+            color: #ddd;
+            font-size: 14px;
+        }
+        
+        .facetwp-rating .stars .fa-star.filled {
+            color: #ffd700;
+        }
+        
+        .facetwp-rating .rating-text {
+            font-weight: 500;
+            margin-right: 5px;
+        }
+        
+        .facetwp-rating .rating-count {
+            color: #666;
+            font-size: 12px;
+        }
+        
+        .facetwp-rating .rating-option.selected {
+            background-color: #e3f2fd;
+        }
+        </style>
+        
+        <script>
+        jQuery(document).ready(function($) {
+            $('.facetwp-rating .rating-option').on('click', function() {
+                var $option = $(this);
+                var facetName = $option.closest('.facetwp-rating').data('facet');
+                var rating = $option.data('rating');
+                
+                // Toggle selection
+                $option.toggleClass('selected');
+                
+                // Update FacetWP
+                FWP.auto_refresh = false;
+                FWP.facets[facetName] = rating;
+                FWP.refresh();
+            });
+        });
+        </script>
+        <?php
+        return ob_get_clean();
+    }
+}
+
+new Rating_Facet();</code></pre>
+                    </div>
+                </section>
+
+                <section class="lesson-section">
+                    <h2>2. Custom Templates</h2>
+                    <p>Create custom FacetWP templates for displaying filtered content with professional layouts.</p>
+                    
+                    <div class="code-example">
+                        <h3>Product Grid Template</h3>
+                        <pre><code class="language-php">
+class Product_Grid_Template {
+    
+    function __construct() {
+        add_filter('facetwp_template_html', array($this, 'render_template'), 10, 2);
+        add_action('wp_enqueue_scripts', array($this, 'enqueue_assets'));
+    }
+    
+    function render_template($output, $params) {
+        if ($params['template']['name'] !== 'product_grid') {
+            return $output;
+        }
+        
+        $posts = $params['posts'];
+        $template = $params['template'];
+        
+        if (empty($posts)) {
+            return '<div class="no-results"><p>No products found matching your criteria.</p></div>';
+        }
+        
+        ob_start();
+        ?>
+        <div class="product-grid" data-template="product_grid">
+            <?php foreach ($posts as $post): ?>
+                <div class="product-card" data-post-id="<?php echo $post->ID; ?>">
+                    <div class="product-image">
+                        <?php if (has_post_thumbnail($post->ID)): ?>
+                            <a href="<?php echo get_permalink($post->ID); ?>">
+                                <?php echo get_the_post_thumbnail($post->ID, 'medium'); ?>
+                            </a>
+                        <?php endif; ?>
+                        
+                        <?php
+                        // Get ACF fields
+                        $price = get_field('price', $post->ID);
+                        $sale_price = get_field('sale_price', $post->ID);
+                        $rating = get_field('rating', $post->ID);
+                        ?>
+                        
+                        <?php if ($sale_price && $sale_price < $price): ?>
+                            <span class="sale-badge">Sale</span>
+                        <?php endif; ?>
+                    </div>
+                    
+                    <div class="product-info">
+                        <h3 class="product-title">
+                            <a href="<?php echo get_permalink($post->ID); ?>">
+                                <?php echo get_the_title($post->ID); ?>
+                            </a>
+                        </h3>
+                        
+                        <?php if ($rating): ?>
+                            <div class="product-rating">
+                                <?php for ($i = 1; $i <= 5; $i++): ?>
+                                    <i class="fas fa-star <?php echo $i <= $rating ? 'filled' : 'empty'; ?>"></i>
+                                <?php endfor; ?>
+                                <span class="rating-text">(<?php echo $rating; ?>)</span>
+                            </div>
+                        <?php endif; ?>
+                        
+                        <div class="product-price">
+                            <?php if ($sale_price && $sale_price < $price): ?>
+                                <span class="original-price">$<?php echo number_format($price, 2); ?></span>
+                                <span class="sale-price">$<?php echo number_format($sale_price, 2); ?></span>
+                            <?php else: ?>
+                                <span class="price">$<?php echo number_format($price, 2); ?></span>
+                            <?php endif; ?>
+                        </div>
+                        
+                        <div class="product-actions">
+                            <a href="<?php echo get_permalink($post->ID); ?>" class="btn btn-primary">View Details</a>
+                            <button class="btn btn-secondary add-to-cart" data-product-id="<?php echo $post->ID; ?>">
+                                Add to Cart
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            <?php endforeach; ?>
+        </div>
+        
+        <div class="facetwp-pagination">
+            <?php echo FWP()->display->pager(); ?>
+        </div>
+        <?php
+        return ob_get_clean();
+    }
+    
+    function enqueue_assets() {
+        wp_enqueue_style('facetwp-product-grid', get_template_directory_uri() . '/assets/css/product-grid.css');
+        wp_enqueue_script('facetwp-product-grid', get_template_directory_uri() . '/assets/js/product-grid.js', array('jquery'), '1.0.0', true);
+    }
+}
+
+new Product_Grid_Template();</code></pre>
+                        
+                        <h3>Team Members Template</h3>
+                        <pre><code class="language-php">
+class Team_Members_Template {
+    
+    function __construct() {
+        add_filter('facetwp_template_html', array($this, 'render_template'), 10, 2);
+    }
+    
+    function render_template($output, $params) {
+        if ($params['template']['name'] !== 'team_members') {
+            return $output;
+        }
+        
+        $posts = $params['posts'];
+        
+        if (empty($posts)) {
+            return '<div class="no-results"><p>No team members found matching your criteria.</p></div>';
+        }
+        
+        ob_start();
+        ?>
+        <div class="team-members-grid" data-template="team_members">
+            <?php foreach ($posts as $post): ?>
+                <?php
+                $position = get_field('position', $post->ID);
+                $department = get_field('department', $post->ID);
+                $bio = get_field('bio', $post->ID);
+                $skills = get_field('skills', $post->ID);
+                $social_media = get_field('social_media', $post->ID);
+                ?>
+                
+                <div class="team-member-card" data-post-id="<?php echo $post->ID; ?>">
+                    <div class="member-image">
+                        <?php if (has_post_thumbnail($post->ID)): ?>
+                            <?php echo get_the_post_thumbnail($post->ID, 'medium'); ?>
+                        <?php endif; ?>
+                    </div>
+                    
+                    <div class="member-info">
+                        <h3 class="member-name"><?php echo get_the_title($post->ID); ?></h3>
+                        
+                        <?php if ($position): ?>
+                            <p class="member-position"><?php echo esc_html($position); ?></p>
+                        <?php endif; ?>
+                        
+                        <?php if ($department): ?>
+                            <span class="member-department"><?php echo esc_html(ucfirst($department)); ?></span>
+                        <?php endif; ?>
+                        
+                        <?php if ($bio): ?>
+                            <div class="member-bio">
+                                <?php echo wp_kses_post(wp_trim_words($bio, 20)); ?>
+                            </div>
+                        <?php endif; ?>
+                        
+                        <?php if ($skills): ?>
+                            <div class="member-skills">
+                                <h4>Skills:</h4>
+                                <div class="skills-list">
+                                    <?php foreach ($skills as $skill): ?>
+                                        <span class="skill-tag"><?php echo esc_html($skill['skill_name']); ?></span>
+                                    <?php endforeach; ?>
+                                </div>
+                            </div>
+                        <?php endif; ?>
+                        
+                        <?php if ($social_media): ?>
+                            <div class="member-social">
+                                <?php foreach ($social_media as $social): ?>
+                                    <a href="<?php echo esc_url($social['url']); ?>" 
+                                       class="social-link <?php echo esc_attr($social['platform']); ?>"
+                                       target="_blank" rel="noopener">
+                                        <i class="fab fa-<?php echo esc_attr($social['platform']); ?>"></i>
+                                    </a>
+                                <?php endforeach; ?>
+                            </div>
+                        <?php endif; ?>
+                    </div>
+                </div>
+            <?php endforeach; ?>
+        </div>
+        <?php
+        return ob_get_clean();
+    }
+}
+
+new Team_Members_Template();</code></pre>
+                    </div>
+                </section>
+
+                <section class="lesson-section">
+                    <h2>3. Advanced Integration Features</h2>
+                    <p>Advanced FacetWP integration with custom sources, AJAX handlers, and performance optimization.</p>
+                    
+                    <div class="code-example">
+                        <h3>Custom Sources and AJAX Handlers</h3>
+                        <pre><code class="language-php">
+class FacetWP_Advanced_Integration {
+    
+    function __construct() {
+        add_filter('facetwp_facet_sources', array($this, 'add_custom_sources'));
+        add_filter('facetwp_indexer_query_args', array($this, 'modify_indexer_query'));
+        add_action('wp_ajax_facetwp_custom_handler', array($this, 'custom_ajax_handler'));
+        add_action('wp_ajax_nopriv_facetwp_custom_handler', array($this, 'custom_ajax_handler'));
+        add_filter('facetwp_loaded', array($this, 'custom_facetwp_loaded'));
+    }
+    
+    function add_custom_sources($sources) {
+        // Add ACF fields as facet sources
+        $sources['acf_fields'] = array(
+            'label' => 'ACF Fields',
+            'choices' => array(
+                'acf_price' => 'Product Price',
+                'acf_rating' => 'Product Rating',
+                'acf_category' => 'Product Category',
+                'acf_brand' => 'Product Brand',
+                'acf_color' => 'Product Color',
+                'acf_size' => 'Product Size',
+                'acf_department' => 'Team Department',
+                'acf_position' => 'Team Position',
+            )
+        );
+        
+        // Add custom meta fields
+        $sources['custom_meta'] = array(
+            'label' => 'Custom Meta Fields',
+            'choices' => array(
+                'meta_featured' => 'Featured Product',
+                'meta_stock' => 'Stock Status',
+                'meta_weight' => 'Product Weight',
+                'meta_dimensions' => 'Product Dimensions',
+            )
+        );
+        
+        return $sources;
+    }
+    
+    function modify_indexer_query($args) {
+        // Add custom meta fields to indexer
+        if (isset($args['post_type']) && in_array($args['post_type'], array('product', 'team_member'))) {
+            $args['meta_query'][] = array(
+                'relation' => 'OR',
+                array('key' => 'price', 'compare' => 'EXISTS'),
+                array('key' => 'rating', 'compare' => 'EXISTS'),
+                array('key' => 'position', 'compare' => 'EXISTS'),
+                array('key' => 'department', 'compare' => 'EXISTS'),
+            );
+        }
+        
+        return $args;
+    }
+    
+    function custom_ajax_handler() {
+        // Verify nonce
+        if (!wp_verify_nonce($_POST['nonce'], 'facetwp_nonce')) {
+            wp_die('Security check failed');
+        }
+        
+        $action = $_POST['action_type'];
+        $data = $_POST['data'];
+        
+        switch ($action) {
+            case 'save_search':
+                $this->save_user_search($data);
+                break;
+                
+            case 'get_suggestions':
+                $suggestions = $this->get_search_suggestions($data);
+                wp_send_json_success($suggestions);
+                break;
+                
+            case 'export_results':
+                $this->export_filtered_results($data);
+                break;
+                
+            default:
+                wp_send_json_error('Invalid action');
+        }
+    }
+    
+    function save_user_search($data) {
+        if (!is_user_logged_in()) {
+            wp_send_json_error('User not logged in');
+        }
+        
+        $user_id = get_current_user_id();
+        $search_name = sanitize_text_field($data['name']);
+        $search_params = $data['params'];
+        
+        $saved_searches = get_user_meta($user_id, 'facetwp_saved_searches', true);
+        if (!is_array($saved_searches)) {
+            $saved_searches = array();
+        }
+        
+        $saved_searches[] = array(
+            'name' => $search_name,
+            'params' => $search_params,
+            'date' => current_time('mysql')
+        );
+        
+        update_user_meta($user_id, 'facetwp_saved_searches', $saved_searches);
+        wp_send_json_success('Search saved successfully');
+    }
+    
+    function get_search_suggestions($query) {
+        global $wpdb;
+        
+        $search_term = sanitize_text_field($query);
+        $suggestions = array();
+        
+        // Search in post titles
+        $titles = $wpdb->get_col($wpdb->prepare(
+            "SELECT post_title FROM {$wpdb->posts} 
+             WHERE post_status = 'publish' 
+             AND post_title LIKE %s 
+             LIMIT 10",
+            '%' . $wpdb->esc_like($search_term) . '%'
+        ));
+        
+        // Search in ACF fields
+        $acf_values = $wpdb->get_col($wpdb->prepare(
+            "SELECT meta_value FROM {$wpdb->postmeta} pm
+             JOIN {$wpdb->posts} p ON p.ID = pm.post_id
+             WHERE p.post_status = 'publish'
+             AND pm.meta_key LIKE 'field_%'
+             AND pm.meta_value LIKE %s
+             LIMIT 10",
+            '%' . $wpdb->esc_like($search_term) . '%'
+        ));
+        
+        $suggestions = array_merge($titles, $acf_values);
+        $suggestions = array_unique($suggestions);
+        $suggestions = array_slice($suggestions, 0, 10);
+        
+        return $suggestions;
+    }
+    
+    function custom_facetwp_loaded() {
+        // Add custom JavaScript to FacetWP
+        ?>
+        <script>
+        jQuery(document).ready(function($) {
+            // Save search functionality
+            $('.save-search-btn').on('click', function() {
+                var searchName = prompt('Enter a name for this search:');
+                if (searchName) {
+                    $.post(ajaxurl, {
+                        action: 'facetwp_custom_handler',
+                        action_type: 'save_search',
+                        nonce: facetwp_ajax.nonce,
+                        data: {
+                            name: searchName,
+                            params: FWP.facets
+                        }
+                    }, function(response) {
+                        if (response.success) {
+                            alert('Search saved successfully!');
+                        } else {
+                            alert('Error saving search: ' + response.data);
+                        }
+                    });
+                }
+            });
+            
+            // Search suggestions
+            $('.facetwp-search').on('input', function() {
+                var query = $(this).val();
+                if (query.length > 2) {
+                    $.post(ajaxurl, {
+                        action: 'facetwp_custom_handler',
+                        action_type: 'get_suggestions',
+                        nonce: facetwp_ajax.nonce,
+                        data: query
+                    }, function(response) {
+                        if (response.success) {
+                            // Display suggestions
+                            displaySearchSuggestions(response.data);
+                        }
+                    });
+                }
+            });
+        });
+        
+        function displaySearchSuggestions(suggestions) {
+            var $suggestions = $('.search-suggestions');
+            if (!$suggestions.length) {
+                $('.facetwp-search').after('<div class="search-suggestions"></div>');
+                $suggestions = $('.search-suggestions');
+            }
+            
+            var html = '';
+            suggestions.forEach(function(suggestion) {
+                html += '<div class="suggestion-item">' + suggestion + '</div>';
+            });
+            
+            $suggestions.html(html).show();
+        }
+        </script>
+        <?php
+    }
+}
+
+new FacetWP_Advanced_Integration();</code></pre>
+                    </div>
+                </section>
+
+                <section class="lesson-section">
+                    <h2>Implementation Guide</h2>
+                    
+                    <div class="info-box">
+                        <h3><i class="fas fa-lightbulb"></i> Best Practices</h3>
+                        <ul>
+                            <li><strong>Performance:</strong> Use proper indexing and caching strategies</li>
+                            <li><strong>Security:</strong> Always validate and sanitize user inputs</li>
+                            <li><strong>UX:</strong> Provide clear feedback and loading states</li>
+                            <li><strong>Accessibility:</strong> Ensure keyboard navigation and screen reader support</li>
+                            <li><strong>Mobile:</strong> Optimize for mobile devices and touch interactions</li>
+                        </ul>
+                    </div>
+
+                    <div class="code-example">
+                        <h3>Complete Setup Example</h3>
+                        <pre><code class="language-php">
+// 1. Include FacetWP integration file
+require_once get_template_directory() . '/includes/facetwp-integration.php';
+
+// 2. Initialize all custom facets and templates
+add_action('init', function() {
+    new Price_Range_Facet();
+    new Rating_Facet();
+    new Product_Grid_Template();
+    new Team_Members_Template();
+    new FacetWP_Advanced_Integration();
+});
+
+// 3. Add FacetWP shortcodes to your templates
+// [facetwp facet="price_range"]
+// [facetwp facet="rating"]
+// [facetwp facet="category"]
+// [facetwp template="product_grid"]
+
+// 4. Customize FacetWP settings
+add_filter('facetwp_settings', function($settings) {
+    $settings['auto_refresh'] = false;
+    $settings['loading_animation'] = 'fade';
+    $settings['scroll_top'] = true;
+    return $settings;
+});
+
+// 5. Add custom CSS for styling
+add_action('wp_head', function() {
+    ?>
+    <style>
+    .facetwp-facet {
+        margin-bottom: 20px;
+    }
+    
+    .facetwp-facet .facetwp-facet-title {
+        font-weight: 600;
+        margin-bottom: 10px;
+    }
+    
+    .product-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 20px;
+        margin-top: 30px;
+    }
+    
+    .product-card {
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        padding: 15px;
+        transition: box-shadow 0.3s ease;
+    }
+    
+    .product-card:hover {
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    </style>
+    <?php
+});</code></pre>
+                    </div>
+                </section>
+
+                <div class="lesson-navigation">
+                    <a href="acf-templates.html" class="nav-btn prev-btn">
+                        <i class="fas fa-arrow-left"></i>
+                        ACF Templates
+                    </a>
+                    <a href="../index.html#examples" class="nav-btn next-btn">
+                        Back to Examples
+                        <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+
+            <aside class="lesson-sidebar">
+                <div class="sidebar-section">
+                    <h3>Custom Facets</h3>
+                    <ul class="sidebar-list">
+                        <li><i class="fas fa-dollar-sign"></i> Price Range</li>
+                        <li><i class="fas fa-star"></i> Rating Filter</li>
+                        <li><i class="fas fa-calendar"></i> Date Range</li>
+                        <li><i class="fas fa-check-square"></i> Custom Checkboxes</li>
+                    </ul>
+                </div>
+
+                <div class="sidebar-section">
+                    <h3>Custom Templates</h3>
+                    <ul class="sidebar-list">
+                        <li><i class="fas fa-th"></i> Product Grid</li>
+                        <li><i class="fas fa-users"></i> Team Members</li>
+                        <li><i class="fas fa-newspaper"></i> Blog Archive</li>
+                    </ul>
+                </div>
+
+                <div class="sidebar-section">
+                    <h3>Advanced Features</h3>
+                    <ul class="sidebar-list">
+                        <li>Custom Sources</li>
+                        <li>AJAX Handlers</li>
+                        <li>Search Suggestions</li>
+                        <li>Saved Searches</li>
+                        <li>Performance Optimization</li>
+                    </ul>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <script src="../assets/js/main.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+    <script src="../assets/js/lesson.js"></script>
+</body>
+</html>

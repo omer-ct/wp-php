@@ -1,0 +1,598 @@
+/* Lesson Page Styles */
+.lesson-main {
+    padding-top: 70px;
+    min-height: 100vh;
+    background: #f8fafc;
+}
+
+.lesson-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 20px;
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    gap: 3rem;
+    padding-top: 2rem;
+}
+
+/* Lesson Header */
+.lesson-header {
+    background: white;
+    border-radius: 16px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    grid-column: 1 / -1;
+}
+
+.lesson-breadcrumb {
+    margin-bottom: 1rem;
+    color: #6b7280;
+    font-size: 0.9rem;
+}
+
+.lesson-breadcrumb a {
+    color: #2563eb;
+    text-decoration: none;
+}
+
+.lesson-breadcrumb a:hover {
+    text-decoration: underline;
+}
+
+.lesson-header h1 {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: #1f2937;
+    margin-bottom: 1rem;
+}
+
+.lesson-meta {
+    display: flex;
+    gap: 2rem;
+    color: #6b7280;
+    font-size: 0.9rem;
+}
+
+.lesson-meta span {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+/* Lesson Content */
+.lesson-content {
+    background: white;
+    border-radius: 16px;
+    padding: 2rem;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+}
+
+.lesson-section {
+    margin-bottom: 3rem;
+}
+
+.lesson-section:last-child {
+    margin-bottom: 0;
+}
+
+.lesson-section h2 {
+    font-size: 1.8rem;
+    font-weight: 600;
+    color: #1f2937;
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid #e5e7eb;
+}
+
+.lesson-section h3 {
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: #374151;
+    margin: 1.5rem 0 1rem;
+}
+
+.lesson-section p {
+    color: #4b5563;
+    line-height: 1.7;
+    margin-bottom: 1rem;
+}
+
+/* Info Box */
+.info-box {
+    background: #eff6ff;
+    border-left: 4px solid #2563eb;
+    padding: 1.5rem;
+    border-radius: 8px;
+    margin: 1.5rem 0;
+}
+
+.info-box h3 {
+    color: #1e40af;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.info-box ul {
+    list-style: none;
+    padding: 0;
+}
+
+.info-box li {
+    margin-bottom: 0.5rem;
+    padding-left: 1rem;
+    position: relative;
+}
+
+.info-box li::before {
+    content: '•';
+    color: #2563eb;
+    font-weight: bold;
+    position: absolute;
+    left: 0;
+}
+
+/* Code Examples */
+.code-example {
+    margin: 2rem 0;
+    background: #f8fafc;
+    border-radius: 12px;
+    padding: 2rem;
+    border: 1px solid #e5e7eb;
+}
+
+.code-example h3 {
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+    color: #1f2937;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.code-example h3::before {
+    content: "📝";
+    font-size: 1.1rem;
+}
+
+.code-example pre {
+    background: #1f2937;
+    border-radius: 8px;
+    padding: 1.5rem;
+    overflow-x: auto;
+    margin: 0;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.code-example code {
+    font-family: 'Fira Code', 'Monaco', 'Consolas', monospace;
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+/* Ensure Prism.js styles are loaded */
+pre[class*="language-"] {
+    background: #1f2937 !important;
+    border-radius: 8px !important;
+    padding: 1.5rem !important;
+    margin: 0 !important;
+    overflow-x: auto !important;
+}
+
+code[class*="language-"] {
+    font-family: 'Fira Code', 'Monaco', 'Consolas', monospace !important;
+    font-size: 0.9rem !important;
+    line-height: 1.5 !important;
+}
+
+/* Exercise Box */
+.exercise-box {
+    background: #f0f9ff;
+    border: 2px solid #0ea5e9;
+    border-radius: 12px;
+    padding: 2rem;
+    margin: 2rem 0;
+}
+
+.exercise-box h3 {
+    color: #0369a1;
+    margin-bottom: 1rem;
+}
+
+.exercise-box p {
+    color: #0c4a6e;
+    margin-bottom: 1.5rem;
+}
+
+/* Code Editor */
+.code-editor {
+    background: white;
+    border-radius: 8px;
+    overflow: hidden;
+    margin: 1.5rem 0;
+    border: 1px solid #e5e7eb;
+}
+
+.editor-header {
+    background: #f3f4f6;
+    padding: 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.editor-header span {
+    font-weight: 600;
+    color: #374151;
+}
+
+.run-code-btn {
+    background: #10b981;
+    color: white;
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: background-color 0.3s ease;
+}
+
+.run-code-btn:hover {
+    background: #059669;
+}
+
+.code-textarea {
+    width: 100%;
+    min-height: 200px;
+    padding: 1rem;
+    border: none;
+    font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    resize: vertical;
+    background: #f8fafc;
+}
+
+.code-textarea:focus {
+    outline: none;
+    background: white;
+}
+
+.output-area {
+    background: #1f2937;
+    color: #e5e7eb;
+    padding: 1rem;
+    border-top: 1px solid #374151;
+}
+
+.output-area h4 {
+    color: #fbbf24;
+    margin-bottom: 0.5rem;
+}
+
+.output-content {
+    font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    min-height: 60px;
+}
+
+/* Solution Toggle */
+.solution-toggle {
+    margin-top: 1.5rem;
+}
+
+.show-solution-btn {
+    background: #10b981;
+    color: white;
+    border: none;
+    padding: 0.75rem 1.5rem;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: background-color 0.3s ease;
+}
+
+.show-solution-btn:hover {
+    background: #059669;
+}
+
+.solution {
+    background: #f8fafc;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin-top: 1rem;
+}
+
+.solution h4 {
+    color: #374151;
+    margin-bottom: 1rem;
+}
+
+/* Takeaways */
+.takeaways {
+    display: grid;
+    gap: 1.5rem;
+}
+
+.takeaway-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1.5rem;
+    background: #f0f9ff;
+    border-radius: 8px;
+    border-left: 4px solid #0ea5e9;
+}
+
+.takeaway-item i {
+    color: #10b981;
+    font-size: 1.2rem;
+    margin-top: 0.2rem;
+}
+
+.takeaway-item h4 {
+    color: #0369a1;
+    margin-bottom: 0.5rem;
+}
+
+.takeaway-item p {
+    color: #0c4a6e;
+    margin: 0;
+}
+
+/* Lesson Navigation */
+.lesson-navigation {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 3rem;
+    padding-top: 2rem;
+    border-top: 1px solid #e5e7eb;
+}
+
+.nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.prev-btn {
+    background: #f3f4f6;
+    color: #374151;
+}
+
+.prev-btn:hover {
+    background: #e5e7eb;
+    transform: translateX(-2px);
+}
+
+.next-btn {
+    background: #2563eb;
+    color: white;
+}
+
+.next-btn:hover {
+    background: #1d4ed8;
+    transform: translateX(2px);
+}
+
+/* Sidebar */
+.lesson-sidebar {
+    position: sticky;
+    top: 90px;
+    height: fit-content;
+}
+
+.sidebar-section {
+    background: white;
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+}
+
+.sidebar-section h3 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #1f2937;
+    margin-bottom: 1rem;
+}
+
+/* Progress Bar */
+.progress-bar {
+    background: #e5e7eb;
+    border-radius: 10px;
+    height: 8px;
+    overflow: hidden;
+    margin-bottom: 0.5rem;
+}
+
+.progress-fill {
+    background: linear-gradient(90deg, #10b981, #059669);
+    height: 100%;
+    transition: width 0.3s ease;
+}
+
+/* Sidebar Navigation */
+.sidebar-nav {
+    list-style: none;
+    padding: 0;
+}
+
+.sidebar-nav li {
+    margin-bottom: 0.5rem;
+}
+
+.sidebar-nav a {
+    color: #6b7280;
+    text-decoration: none;
+    padding: 0.5rem 0;
+    display: block;
+    transition: color 0.3s ease;
+    border-radius: 4px;
+    padding-left: 0.5rem;
+}
+
+.sidebar-nav a:hover {
+    color: #2563eb;
+    background: #eff6ff;
+}
+
+/* Resource Links */
+.resource-links {
+    list-style: none;
+    padding: 0;
+}
+
+.resource-links li {
+    margin-bottom: 0.75rem;
+}
+
+.resource-links a {
+    color: #6b7280;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem;
+    border-radius: 4px;
+    transition: all 0.3s ease;
+}
+
+.resource-links a:hover {
+    color: #2563eb;
+    background: #eff6ff;
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+    .lesson-container {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+    }
+    
+    .lesson-sidebar {
+        position: static;
+        order: -1;
+    }
+}
+
+@media (max-width: 768px) {
+    .lesson-header h1 {
+        font-size: 2rem;
+    }
+    
+    .lesson-meta {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+    
+    .lesson-navigation {
+        flex-direction: column;
+        gap: 1rem;
+    }
+    
+    .nav-btn {
+        justify-content: center;
+    }
+    
+    .takeaway-item {
+        flex-direction: column;
+        text-align: center;
+    }
+}
+
+@media (max-width: 480px) {
+    .lesson-container {
+        padding: 0 15px;
+    }
+    
+    .lesson-header,
+    .lesson-content,
+    .sidebar-section {
+        padding: 1rem;
+    }
+    
+    .lesson-header h1 {
+        font-size: 1.5rem;
+    }
+}
+
+/* Code Highlighting Overrides */
+.token.comment,
+.token.prolog,
+.token.doctype,
+.token.cdata {
+    color: #6b7280;
+}
+
+.token.punctuation {
+    color: #e5e7eb;
+}
+
+.token.property,
+.token.tag,
+.token.boolean,
+.token.number,
+.token.constant,
+.token.symbol,
+.token.deleted {
+    color: #fbbf24;
+}
+
+.token.selector,
+.token.attr-name,
+.token.string,
+.token.char,
+.token.builtin,
+.token.inserted {
+    color: #10b981;
+}
+
+.token.operator,
+.token.entity,
+.token.url,
+.language-css .token.string,
+.style .token.string {
+    color: #f59e0b;
+}
+
+.token.atrule,
+.token.attr-value,
+.token.keyword {
+    color: #8b5cf6;
+}
+
+.token.function,
+.token.class-name {
+    color: #3b82f6;
+}
+
+.token.regex,
+.token.important,
+.token.variable {
+    color: #ef4444;
+}
+
+.token.important,
+.token.bold {
+    font-weight: bold;
+}
+
+.token.italic {
+    font-style: italic;
+}
+
+.token.entity {
+    cursor: help;
+}

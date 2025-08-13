@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WordPress PHP Learning Course</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/lesson.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fab fa-wordpress"></i>
+                <span>WP PHP Course</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="#home" class="nav-link">Home</a></li>
+                <li><a href="#lessons" class="nav-link">Lessons</a></li>
+                <li><a href="#exercises" class="nav-link">Exercises</a></li>
+                <li><a href="#examples" class="nav-link">Examples</a></li>
+                <li><a href="#technologies" class="nav-link">Technologies</a></li>
+                <li><a href="#resources" class="nav-link">Resources</a></li>
+            </ul>
+            <div class="hamburger">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        <section id="home" class="hero">
+            <div class="hero-container">
+                <div class="hero-content">
+                    <h1>Master WordPress PHP Development</h1>
+                    <p>Learn WordPress PHP from fundamentals to advanced plugin development with hands-on exercises and real-world examples.</p>
+                    <div class="hero-stats">
+                        <div class="stat">
+                            <span class="stat-number">12</span>
+                            <span class="stat-label">Lessons</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-number">50+</span>
+                            <span class="stat-label">Examples</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-number">10</span>
+                            <span class="stat-label">Projects</span>
+                        </div>
+                    </div>
+                    <div class="hero-buttons">
+                        <a href="#lessons" class="btn btn-primary">Start Learning</a>
+                        <a href="#preview" class="btn btn-secondary">Preview Course</a>
+                    </div>
+                </div>
+                <div class="hero-image">
+                    <div class="code-preview">
+                        <div class="code-header">
+                            <span class="code-dot red"></span>
+                            <span class="code-dot yellow"></span>
+                            <span class="code-dot green"></span>
+                        </div>
+                        <pre><code class="language-php">
+&lt;?php
+// WordPress Plugin Example
+add_action('init', 'my_custom_init');
+
+function my_custom_init() {
+    // Your custom code here
+    echo 'Hello WordPress!';
+}
+?&gt;</code></pre>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="lessons" class="lessons">
+            <div class="container">
+                <h2>Course Curriculum</h2>
+                <div class="lessons-grid">
+                    <div class="lesson-card" data-lesson="1">
+                        <div class="lesson-number">01</div>
+                        <h3>WordPress Basics & PHP Fundamentals</h3>
+                        <p>Understanding WordPress architecture and PHP basics for WordPress development.</p>
+                        <div class="lesson-meta">
+                            <span><i class="fas fa-clock"></i> 45 min</span>
+                            <span><i class="fas fa-star"></i> Beginner</span>
+                        </div>
+                        <a href="lessons/lesson1.html" class="lesson-link">Start Lesson <i class="fas fa-arrow-right"></i></a>
+                    </div>
+
+                    <div class="lesson-card" data-lesson="2">
+                        <div class="lesson-number">02</div>
+                        <h3>WordPress Hooks & Actions</h3>
+                        <p>Master WordPress hooks system: actions and filters for extending functionality.</p>
+                        <div class="lesson-meta">
+                            <span><i class="fas fa-clock"></i> 60 min</span>
+                            <span><i class="fas fa-star"></i> Beginner</span>
+                        </div>
+                        <a href="lessons/lesson2.html" class="lesson-link">Start Lesson <i class="fas fa-arrow-right"></i></a>
+                    </div>
+
+                    <div class="lesson-card" data-lesson="3">
+                        <div class="lesson-number">03</div>
+                        <h3>WordPress Database Operations</h3>
+                        <p>Learn to work with WordPress database using WPDB class and custom queries.</p>
+                        <div class="lesson-meta">
+                            <span><i class="fas fa-clock"></i> 75 min</span>
+                            <span><i class="fas fa-star"></i> Intermediate</span>
+                        </div>
+                        <a href="lessons/lesson3.html" class="lesson-link">Start Lesson <i class="fas fa-arrow-right"></i></a>
+                    </div>
+
+                    <div class="lesson-card" data-lesson="4">
+                        <div class="lesson-number">04</div>
+                        <h3>Custom Post Types & Taxonomies</h3>
+                        <p>Create custom content types and organize them with custom taxonomies.</p>
+                        <div class="lesson-meta">
+                            <span><i class="fas fa-clock"></i> 90 min</span>
+                            <span><i class="fas fa-star"></i> Intermediate</span>
+                        </div>
+                        <a href="lessons/lesson4.html" class="lesson-link">Start Lesson <i class="fas fa-arrow-right"></i></a>
+                    </div>
+
+                    <div class="lesson-card" data-lesson="5">
+                        <div class="lesson-number">05</div>
+                        <h3>WordPress REST API</h3>
+                        <p>Build and consume WordPress REST API endpoints for modern applications.</p>
+                        <div class="lesson-meta">
+                            <span><i class="fas fa-clock"></i> 80 min</span>
+                            <span><i class="fas fa-star"></i> Advanced</span>
+                        </div>
+                        <a href="lessons/lesson5.html" class="lesson-link">Start Lesson <i class="fas fa-arrow-right"></i></a>
+                    </div>
+
+                    <div class="lesson-card" data-lesson="6">
+                        <div class="lesson-number">06</div>
+                        <h3>Plugin Development</h3>
+                        <p>Create professional WordPress plugins with proper structure and best practices.</p>
+                        <div class="lesson-meta">
+                            <span><i class="fas fa-clock"></i> 120 min</span>
+                            <span><i class="fas fa-star"></i> Advanced</span>
+                        </div>
+                        <a href="lessons/lesson6.html" class="lesson-link">Start Lesson <i class="fas fa-arrow-right"></i></a>
+                    </div>
+
+                    <div class="lesson-card" data-lesson="7">
+                        <div class="lesson-number">07</div>
+                        <h3>Template Parts & Custom Functions</h3>
+                        <p>Master template parts, custom functions, shortcodes, and file management in WordPress development.</p>
+                        <div class="lesson-meta">
+                            <span><i class="fas fa-clock"></i> 90 min</span>
+                            <span><i class="fas fa-star"></i> Advanced</span>
+                        </div>
+                        <a href="lessons/lesson7.html" class="lesson-link">Start Lesson <i class="fas fa-arrow-right"></i></a>
+                    </div>
+
+                    <div class="lesson-card" data-lesson="8">
+                        <div class="lesson-number">08</div>
+                        <h3>Menus, Widgets & Advanced Features</h3>
+                        <p>Create custom menus, widgets, and integrate advanced WordPress features for professional themes.</p>
+                        <div class="lesson-meta">
+                            <span><i class="fas fa-clock"></i> 75 min</span>
+                            <span><i class="fas fa-star"></i> Advanced</span>
+                        </div>
+                        <a href="lessons/lesson8.html" class="lesson-link">Start Lesson <i class="fas fa-arrow-right"></i></a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="exercises" class="exercises">
+            <div class="container">
+                <h2>Interactive Exercises</h2>
+                <div class="exercises-grid">
+                    <div class="exercise-card">
+                        <div class="exercise-header">
+                            <i class="fas fa-code"></i>
+                            <h3>PHP Syntax Practice</h3>
+                        </div>
+                        <p>Practice PHP syntax and WordPress-specific functions with interactive code editor.</p>
+                        <a href="exercises/php-syntax.html" class="btn btn-outline">Try Exercise</a>
+                    </div>
+
+                    <div class="exercise-card">
+                        <div class="exercise-header">
+                            <i class="fas fa-puzzle-piece"></i>
+                            <h3>Hook Implementation</h3>
+                        </div>
+                        <p>Learn to implement WordPress hooks and filters through hands-on exercises.</p>
+                        <a href="exercises/hooks-practice.html" class="btn btn-outline">Try Exercise</a>
+                    </div>
+
+                    <div class="exercise-card">
+                        <div class="exercise-header">
+                            <i class="fas fa-database"></i>
+                            <h3>Database Queries</h3>
+                        </div>
+                        <p>Practice WordPress database operations with WPDB class and custom queries.</p>
+                        <a href="exercises/database-practice.html" class="btn btn-outline">Try Exercise</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="examples" class="examples">
+            <div class="container">
+                <h2>Professional Examples</h2>
+                <div class="examples-grid">
+                    <div class="example-card">
+                        <div class="example-header">
+                            <i class="fas fa-field"></i>
+                            <h3>ACF Templates</h3>
+                        </div>
+                        <p>Professional Advanced Custom Fields configurations with hero sections, team profiles, and product information.</p>
+                        <a href="examples/acf-templates.html" class="btn btn-outline">View Examples</a>
+                    </div>
+
+                    <div class="example-card">
+                        <div class="example-header">
+                            <i class="fas fa-cogs"></i>
+                            <h3>Theme Initialization</h3>
+                        </div>
+                        <p>Complete theme setup with custom post types, widgets, menus, and professional initialization structure.</p>
+                        <a href="examples/init.html" class="btn btn-outline">View Examples</a>
+                    </div>
+
+                    <div class="example-card">
+                        <div class="example-header">
+                            <i class="fas fa-filter"></i>
+                            <h3>FacetWP Integration</h3>
+                        </div>
+                        <p>Advanced filtering and faceting with custom facets, templates, and professional search functionality.</p>
+                        <a href="examples/facetwp-examples.html" class="btn btn-outline">View Examples</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="technologies" class="technologies">
+            <div class="container">
+                <h2>Technologies & Tools</h2>
+                <p class="section-subtitle">Master the essential technologies used in modern WordPress development</p>
+                <div class="tech-grid">
+                    <div class="tech-card">
+                        <div class="tech-icon">
+                            <i class="fab fa-wordpress"></i>
+                        </div>
+                        <h3>WordPress</h3>
+                        <p>Content Management System</p>
+                        <a href="https://wordpress.org/" target="_blank" class="tech-link">Learn More</a>
+                    </div>
+
+                    <div class="tech-card">
+                        <div class="tech-icon">
+                            <i class="fab fa-php"></i>
+                        </div>
+                        <h3>PHP</h3>
+                        <p>Server-side Programming</p>
+                        <a href="https://www.php.net/" target="_blank" class="tech-link">Learn More</a>
+                    </div>
+
+                    <div class="tech-card">
+                        <div class="tech-icon">
+                            <i class="fab fa-html5"></i>
+                        </div>
+                        <h3>HTML5</h3>
+                        <p>Markup Language</p>
+                        <a href="https://developer.mozilla.org/en-US/docs/Web/HTML" target="_blank" class="tech-link">Learn More</a>
+                    </div>
+
+                    <div class="tech-card">
+                        <div class="tech-icon">
+                            <i class="fab fa-css3-alt"></i>
+                        </div>
+                        <h3>CSS3</h3>
+                        <p>Styling & Layout</p>
+                        <a href="https://developer.mozilla.org/en-US/docs/Web/CSS" target="_blank" class="tech-link">Learn More</a>
+                    </div>
+
+                    <div class="tech-card">
+                        <div class="tech-icon">
+                            <i class="fab fa-js"></i>
+                        </div>
+                        <h3>JavaScript</h3>
+                        <p>Client-side Programming</p>
+                        <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript" target="_blank" class="tech-link">Learn More</a>
+                    </div>
+
+                    <div class="tech-card">
+                        <div class="tech-icon">
+                            <i class="fab fa-sass"></i>
+                        </div>
+                        <h3>Sass/SCSS</h3>
+                        <p>CSS Preprocessor</p>
+                        <a href="https://sass-lang.com/" target="_blank" class="tech-link">Learn More</a>
+                    </div>
+
+                    <div class="tech-card">
+                        <div class="tech-icon">
+                            <i class="fab fa-react"></i>
+                        </div>
+                        <h3>React</h3>
+                        <p>JavaScript Framework</p>
+                        <a href="https://reactjs.org/" target="_blank" class="tech-link">Learn More</a>
+                    </div>
+
+                    <div class="tech-card">
+                        <div class="tech-icon">
+                            <i class="fab fa-angular"></i>
+                        </div>
+                        <h3>Angular</h3>
+                        <p>JavaScript Framework</p>
+                        <a href="https://angular.io/" target="_blank" class="tech-link">Learn More</a>
+                    </div>
+
+                    <div class="tech-card">
+                        <div class="tech-icon">
+                            <i class="fab fa-github"></i>
+                        </div>
+                        <h3>GitHub</h3>
+                        <p>Version Control</p>
+                        <a href="https://github.com/" target="_blank" class="tech-link">Learn More</a>
+                    </div>
+
+                    <div class="tech-card">
+                        <div class="tech-icon">
+                            <i class="fab fa-git-alt"></i>
+                        </div>
+                        <h3>Git</h3>
+                        <p>Version Control System</p>
+                        <a href="https://git-scm.com/" target="_blank" class="tech-link">Learn More</a>
+                    </div>
+
+                    <div class="tech-card">
+                        <div class="tech-icon">
+                            <i class="fab fa-node-js"></i>
+                        </div>
+                        <h3>Node.js</h3>
+                        <p>JavaScript Runtime</p>
+                        <a href="https://nodejs.org/" target="_blank" class="tech-link">Learn More</a>
+                    </div>
+
+                    <div class="tech-card">
+                        <div class="tech-icon">
+                            <i class="fab fa-npm"></i>
+                        </div>
+                        <h3>npm</h3>
+                        <p>Package Manager</p>
+                        <a href="https://www.npmjs.com/" target="_blank" class="tech-link">Learn More</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="resources" class="resources">
+            <div class="container">
+                <h2>Additional Resources</h2>
+                <div class="resources-grid">
+                    <div class="resource-card">
+                        <i class="fas fa-book"></i>
+                        <h3>WordPress Codex</h3>
+                        <p>Official WordPress documentation and developer reference.</p>
+                        <a href="https://developer.wordpress.org/" target="_blank" class="resource-link">Visit Resource</a>
+                    </div>
+
+                    <div class="resource-card">
+                        <i class="fab fa-github"></i>
+                        <h3>GitHub Repository</h3>
+                        <p>Complete source code and examples from this course.</p>
+                        <a href="https://github.com/omer-ct/wp-php" target="_blank" class="resource-link">View Repository</a>
+                    </div>
+
+                    <div class="resource-card">
+                        <i class="fas fa-users"></i>
+                        <h3>Community Forum</h3>
+                        <p>Connect with other learners and get help with your questions.</p>
+                        <a href="#" class="resource-link">Join Community</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>WordPress PHP Course</h4>
+                    <p>Master WordPress development with professional PHP training.</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="#lessons">Lessons</a></li>
+                        <li><a href="#exercises">Exercises</a></li>
+                        <li><a href="#resources">Resources</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Connect</h4>
+                    <div class="social-links">
+                        <a href="https://github.com/omer-ct/" target="_blank"><i class="fab fa-github"></i></a>
+                        <a href="https://www.linkedin.com/in/omer-muhammad-14b64929b/" target="_blank"><i class="fab fa-linkedin"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 WordPress PHP Course. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="assets/js/main.js"></script>
+</body>
+</html>

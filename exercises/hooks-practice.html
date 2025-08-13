@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hook Implementation Practice - WP PHP Course</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/lesson.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <a href="../index.html" style="text-decoration: none; color: inherit;">
+                    <i class="fab fa-wordpress"></i>
+                    <span>WP PHP Course</span>
+                </a>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="../index.html" class="nav-link">Home</a></li>
+                <li><a href="../index.html#lessons" class="nav-link">Lessons</a></li>
+                <li><a href="../index.html#exercises" class="nav-link">Exercises</a></li>
+                <li><a href="../index.html#resources" class="nav-link">Resources</a></li>
+            </ul>
+            <div class="hamburger">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </div>
+        </div>
+    </nav>
+
+    <main class="lesson-main">
+        <div class="lesson-container">
+            <div class="lesson-header">
+                <div class="lesson-breadcrumb">
+                    <a href="../index.html">Home</a> / 
+                    <a href="../index.html#exercises">Exercises</a> / 
+                    <span>Hook Implementation Practice</span>
+                </div>
+                <h1>Hook Implementation Practice</h1>
+                <div class="lesson-meta">
+                    <span><i class="fas fa-clock"></i> 45 minutes</span>
+                    <span><i class="fas fa-star"></i> Intermediate</span>
+                    <span><i class="fas fa-code"></i> 4 challenges</span>
+                </div>
+            </div>
+
+            <div class="lesson-content">
+                <section class="lesson-section">
+                    <h2>Practice WordPress Hooks</h2>
+                    <p>Master WordPress hooks and filters with these interactive challenges. Learn to extend WordPress functionality safely and efficiently.</p>
+                    
+                    <div class="info-box">
+                        <h3><i class="fas fa-info-circle"></i> How to Practice</h3>
+                        <ul>
+                            <li>Read each challenge description carefully</li>
+                            <li>Implement the required hooks and filters</li>
+                            <li>Test your code with the provided scenarios</li>
+                            <li>Check the expected output and behavior</li>
+                        </ul>
+                    </div>
+                </section>
+
+                <section class="lesson-section">
+                    <h2>Challenge 1: Basic Action Hook</h2>
+                    <div class="exercise-box">
+                        <h3>Create a Welcome Message Action</h3>
+                        <p>Create an action hook that displays a welcome message when WordPress initializes.</p>
+                        
+                        <div class="code-editor">
+                            <div class="editor-header">
+                                <span>Your Code</span>
+                                <button class="run-code-btn" data-challenge="1">Run Code</button>
+                            </div>
+                            <textarea class="code-textarea challenge-1">
+&lt;?php
+// Challenge 1: Create a welcome message action
+// Create a function that displays a welcome message
+// Hook it to the 'init' action
+
+function display_welcome_message() {
+    // Your code here
+}
+
+// Hook your function
+add_action('init', 'display_welcome_message');
+
+// Test the hook
+do_action('init');
+?&gt;</textarea>
+                            <div class="output-area">
+                                <h4>Output:</h4>
+                                <div class="output-content challenge-1-output">
+                                    Click "Run Code" to see the result
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="solution-toggle">
+                            <button class="show-solution-btn" data-challenge="1">Show Solution</button>
+                            <div class="solution challenge-1-solution" style="display: none;">
+                                <h4>Solution:</h4>
+                                <pre><code class="language-php">
+&lt;?php
+function display_welcome_message() {
+    echo "Welcome to WordPress! Site initialized successfully.\n";
+}
+
+add_action('init', 'display_welcome_message');
+
+do_action('init');
+?&gt;</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="lesson-section">
+                    <h2>Challenge 2: Content Filter</h2>
+                    <div class="exercise-box">
+                        <h3>Modify Post Content with Filter</h3>
+                        <p>Create a filter that adds a custom footer to all post content.</p>
+                        
+                        <div class="code-editor">
+                            <div class="editor-header">
+                                <span>Your Code</span>
+                                <button class="run-code-btn" data-challenge="2">Run Code</button>
+                            </div>
+                            <textarea class="code-textarea challenge-2">
+&lt;?php
+// Challenge 2: Create a content filter
+// Create a function that adds a footer to post content
+// Hook it to the 'the_content' filter
+
+function add_content_footer($content) {
+    // Your code here
+}
+
+// Hook your function
+add_filter('the_content', 'add_content_footer');
+
+// Test the filter
+$test_content = "This is a sample post content.";
+$modified_content = apply_filters('the_content', $test_content);
+echo $modified_content;
+?&gt;</textarea>
+                            <div class="output-area">
+                                <h4>Output:</h4>
+                                <div class="output-content challenge-2-output">
+                                    Click "Run Code" to see the result
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="solution-toggle">
+                            <button class="show-solution-btn" data-challenge="2">Show Solution</button>
+                            <div class="solution challenge-2-solution" style="display: none;">
+                                <h4>Solution:</h4>
+                                <pre><code class="language-php">
+&lt;?php
+function add_content_footer($content) {
+    $footer = "\n\n---\nThis post was modified by a custom filter.";
+    return $content . $footer;
+}
+
+add_filter('the_content', 'add_content_footer');
+
+$test_content = "This is a sample post content.";
+$modified_content = apply_filters('the_content', $test_content);
+echo $modified_content;
+?&gt;</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="lesson-section">
+                    <h2>Challenge 3: Custom Hook</h2>
+                    <div class="exercise-box">
+                        <h3>Create and Use Custom Hooks</h3>
+                        <p>Create a custom action hook and demonstrate how to use it.</p>
+                        
+                        <div class="code-editor">
+                            <div class="editor-header">
+                                <span>Your Code</span>
+                                <button class="run-code-btn" data-challenge="3">Run Code</button>
+                            </div>
+                            <textarea class="code-textarea challenge-3">
+&lt;?php
+// Challenge 3: Create custom hooks
+// Create a custom action hook
+// Create a function that triggers the hook
+// Create a function that hooks into it
+
+function my_custom_process() {
+    // Your code here - trigger custom hook
+}
+
+function my_custom_callback() {
+    // Your code here - hook callback
+}
+
+// Hook your callback
+add_action('my_custom_hook', 'my_custom_callback');
+
+// Test your custom hook
+my_custom_process();
+?&gt;</textarea>
+                            <div class="output-area">
+                                <h4>Output:</h4>
+                                <div class="output-content challenge-3-output">
+                                    Click "Run Code" to see the result
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="solution-toggle">
+                            <button class="show-solution-btn" data-challenge="3">Show Solution</button>
+                            <div class="solution challenge-3-solution" style="display: none;">
+                                <h4>Solution:</h4>
+                                <pre><code class="language-php">
+&lt;?php
+function my_custom_process() {
+    echo "Processing started...\n";
+    do_action('my_custom_hook');
+    echo "Processing completed.\n";
+}
+
+function my_custom_callback() {
+    echo "Custom hook executed!\n";
+}
+
+add_action('my_custom_hook', 'my_custom_callback');
+
+my_custom_process();
+?&gt;</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="lesson-section">
+                    <h2>Challenge 4: Advanced Hook System</h2>
+                    <div class="exercise-box">
+                        <h3>Build a Complete Hook System</h3>
+                        <p>Create a comprehensive hook system with multiple actions and filters.</p>
+                        
+                        <div class="code-editor">
+                            <div class="editor-header">
+                                <span>Your Code</span>
+                                <button class="run-code-btn" data-challenge="4">Run Code</button>
+                            </div>
+                            <textarea class="code-textarea challenge-4">
+&lt;?php
+// Challenge 4: Complete hook system
+// Create a user registration system with hooks
+// Use actions for events and filters for data modification
+
+function register_user($username, $email) {
+    // Your code here - user registration with hooks
+}
+
+function log_registration($user_id) {
+    // Your code here - logging callback
+}
+
+function modify_user_data($user_data) {
+    // Your code here - data modification filter
+}
+
+// Hook your functions
+add_action('user_registered', 'log_registration');
+add_filter('user_registration_data', 'modify_user_data');
+
+// Test the system
+$user_data = array('username' => 'testuser', 'email' => 'test@example.com');
+$modified_data = apply_filters('user_registration_data', $user_data);
+register_user($modified_data['username'], $modified_data['email']);
+?&gt;</textarea>
+                            <div class="output-area">
+                                <h4>Output:</h4>
+                                <div class="output-content challenge-4-output">
+                                    Click "Run Code" to see the result
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="solution-toggle">
+                            <button class="show-solution-btn" data-challenge="4">Show Solution</button>
+                            <div class="solution challenge-4-solution" style="display: none;">
+                                <h4>Solution:</h4>
+                                <pre><code class="language-php">
+&lt;?php
+function register_user($username, $email) {
+    echo "Registering user: {$username}\n";
+    
+    // Simulate user creation
+    $user_id = rand(1000, 9999);
+    
+    // Trigger action
+    do_action('user_registered', $user_id);
+    
+    echo "User registered with ID: {$user_id}\n";
+}
+
+function log_registration($user_id) {
+    echo "User registration logged for ID: {$user_id}\n";
+}
+
+function modify_user_data($user_data) {
+    $user_data['username'] = 'modified_' . $user_data['username'];
+    $user_data['registration_date'] = date('Y-m-d H:i:s');
+    return $user_data;
+}
+
+add_action('user_registered', 'log_registration');
+add_filter('user_registration_data', 'modify_user_data');
+
+$user_data = array('username' => 'testuser', 'email' => 'test@example.com');
+$modified_data = apply_filters('user_registration_data', $user_data);
+register_user($modified_data['username'], $modified_data['email']);
+?&gt;</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="lesson-section">
+                    <h2>Progress Summary</h2>
+                    <div class="progress-summary">
+                        <div class="progress-item">
+                            <span class="progress-label">Challenges Completed:</span>
+                            <span class="progress-value" id="completed-count">0/4</span>
+                        </div>
+                        <div class="progress-item">
+                            <span class="progress-label">Success Rate:</span>
+                            <span class="progress-value" id="success-rate">0%</span>
+                        </div>
+                    </div>
+                    
+                    <div class="completion-message" id="completion-message" style="display: none;">
+                        <h3><i class="fas fa-trophy"></i> Congratulations!</h3>
+                        <p>You've mastered WordPress hooks and filters! You're ready to build powerful WordPress extensions.</p>
+                        <a href="../index.html#lessons" class="btn btn-primary">Continue Learning</a>
+                    </div>
+                </section>
+
+                <div class="lesson-navigation">
+                    <a href="php-syntax.html" class="nav-btn prev-btn">
+                        <i class="fas fa-arrow-left"></i>
+                        Previous Exercise
+                    </a>
+                    <a href="database-practice.html" class="nav-btn next-btn">
+                        Next Exercise
+                        <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+
+            <aside class="lesson-sidebar">
+                <div class="sidebar-section">
+                    <h3>Exercise Progress</h3>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="exercise-progress" style="width: 0%;"></div>
+                    </div>
+                    <p id="progress-text">0% Complete</p>
+                </div>
+
+                <div class="sidebar-section">
+                    <h3>Challenge List</h3>
+                    <ul class="challenge-list">
+                        <li class="challenge-item" data-challenge="1">
+                            <i class="fas fa-circle"></i>
+                            <span>Basic Action Hook</span>
+                        </li>
+                        <li class="challenge-item" data-challenge="2">
+                            <i class="fas fa-circle"></i>
+                            <span>Content Filter</span>
+                        </li>
+                        <li class="challenge-item" data-challenge="3">
+                            <i class="fas fa-circle"></i>
+                            <span>Custom Hook</span>
+                        </li>
+                        <li class="challenge-item" data-challenge="4">
+                            <i class="fas fa-circle"></i>
+                            <span>Advanced Hook System</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="sidebar-section">
+                    <h3>Tips</h3>
+                    <ul class="tips-list">
+                        <li>Use add_action() for actions</li>
+                        <li>Use add_filter() for filters</li>
+                        <li>Always return data in filters</li>
+                        <li>Use do_action() to trigger actions</li>
+                        <li>Use apply_filters() to apply filters</li>
+                    </ul>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <script src="../assets/js/main.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+    <script src="../assets/js/lesson.js"></script>
+    <script src="../assets/js/exercise.js"></script>
+</body>
+</html>

@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lesson 3: WordPress Database Operations - WP PHP Course</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/lesson.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <a href="../index.html" style="text-decoration: none; color: inherit;">
+                    <i class="fab fa-wordpress"></i>
+                    <span>WP PHP Course</span>
+                </a>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="../index.html" class="nav-link">Home</a></li>
+                <li><a href="../index.html#lessons" class="nav-link">Lessons</a></li>
+                <li><a href="../index.html#exercises" class="nav-link">Exercises</a></li>
+                <li><a href="../index.html#resources" class="nav-link">Resources</a></li>
+            </ul>
+            <div class="hamburger">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </div>
+        </div>
+    </nav>
+
+    <main class="lesson-main">
+        <div class="lesson-container">
+            <div class="lesson-header">
+                <div class="lesson-breadcrumb">
+                    <a href="../index.html">Home</a> / 
+                    <a href="../index.html#lessons">Lessons</a> / 
+                    <span>Lesson 3</span>
+                </div>
+                <h1>WordPress Database Operations</h1>
+                <div class="lesson-meta">
+                    <span><i class="fas fa-clock"></i> 75 minutes</span>
+                    <span><i class="fas fa-star"></i> Intermediate</span>
+                    <span><i class="fas fa-book"></i> 5 sections</span>
+                </div>
+            </div>
+
+            <div class="lesson-content">
+                <section class="lesson-section">
+                    <h2>Introduction to WPDB Class</h2>
+                    <p>WordPress provides the WPDB class for safe and efficient database operations. It handles database connections, query preparation, and data sanitization automatically.</p>
+                    
+                    <div class="info-box">
+                        <h3><i class="fas fa-info-circle"></i> Key Concepts</h3>
+                        <ul>
+                            <li><strong>WPDB Class:</strong> WordPress database abstraction layer</li>
+                            <li><strong>Prepared Statements:</strong> Prevent SQL injection attacks</li>
+                            <li><strong>Data Sanitization:</strong> Clean and validate input data</li>
+                            <li><strong>Error Handling:</strong> Proper error management</li>
+                        </ul>
+                    </div>
+
+                    <div class="code-example">
+                        <h3>Basic WPDB Usage</h3>
+                        <pre><code class="language-php">
+&lt;?php
+// Access the global WPDB object
+global $wpdb;
+
+// Basic query
+$results = $wpdb->get_results("SELECT * FROM {$wpdb->posts} WHERE post_status = 'publish'");
+
+// Prepared statement
+$results = $wpdb->get_results(
+    $wpdb->prepare("SELECT * FROM {$wpdb->posts} WHERE post_status = %s", 'publish')
+);
+
+// Get single row
+$post = $wpdb->get_row("SELECT * FROM {$wpdb->posts} WHERE ID = 1");
+
+// Get single value
+$count = $wpdb->get_var("SELECT COUNT(*) FROM {$wpdb->posts}");
+?&gt;</code></pre>
+                    </div>
+                </section>
+
+                <section class="lesson-section">
+                    <h2>Reading Data from Database</h2>
+                    <p>WordPress provides several methods to retrieve data from the database safely and efficiently.</p>
+
+                    <h3>Select Queries</h3>
+                    <div class="code-example">
+                        <pre><code class="language-php">
+&lt;?php
+global $wpdb;
+
+// Get all results
+$posts = $wpdb->get_results("SELECT * FROM {$wpdb->posts}");
+
+// Get results with prepared statement
+$published_posts = $wpdb->get_results(
+    $wpdb->prepare("SELECT * FROM {$wpdb->posts} WHERE post_status = %s", 'publish')
+);
+
+// Get single row
+$post = $wpdb->get_row("SELECT * FROM {$wpdb->posts} WHERE ID = 1");
+
+// Get single column
+$titles = $wpdb->get_col("SELECT post_title FROM {$wpdb->posts}");
+
+// Get single value
+$count = $wpdb->get_var("SELECT COUNT(*) FROM {$wpdb->posts}");
+
+// Get results as associative array
+$posts = $wpdb->get_results("SELECT * FROM {$wpdb->posts}", ARRAY_A);
+
+// Get results as object
+$posts = $wpdb->get_results("SELECT * FROM {$wpdb->posts}", OBJECT);
+?&gt;</code></pre>
+                    </div>
+
+                    <h3>Complex Queries with Joins</h3>
+                    <div class="code-example">
+                        <pre><code class="language-php">
+&lt;?php
+global $wpdb;
+
+// Join posts with postmeta
+$query = "
+    SELECT p.ID, p.post_title, pm.meta_value 
+    FROM {$wpdb->posts} p 
+    LEFT JOIN {$wpdb->postmeta} pm ON p.ID = pm.post_id 
+    WHERE p.post_status = 'publish' 
+    AND pm.meta_key = 'custom_field'
+";
+
+$results = $wpdb->get_results($query);
+
+// Join with users table
+$query = "
+    SELECT p.post_title, u.display_name 
+    FROM {$wpdb->posts} p 
+    JOIN {$wpdb->users} u ON p.post_author = u.ID 
+    WHERE p.post_status = 'publish'
+";
+
+$results = $wpdb->get_results($query);
+?&gt;</code></pre>
+                    </div>
+                </section>
+
+                <section class="lesson-section">
+                    <h2>Writing Data to Database</h2>
+                    <p>WordPress provides methods to insert, update, and delete data safely.</p>
+
+                    <h3>Insert Operations</h3>
+                    <div class="code-example">
+                        <pre><code class="language-php">
+&lt;?php
+global $wpdb;
+
+// Insert single row
+$result = $wpdb->insert(
+    $wpdb->posts,
+    array(
+        'post_title' => 'My New Post',
+        'post_content' => 'This is the content',
+        'post_status' => 'publish',
+        'post_type' => 'post',
+        'post_date' => current_time('mysql')
+    ),
+    array('%s', '%s', '%s', '%s', '%s')
+);
+
+if ($result === false) {
+    echo 'Insert failed: ' . $wpdb->last_error;
+} else {
+    echo 'Insert successful. ID: ' . $wpdb->insert_id;
+}
+
+// Insert multiple rows
+$values = array();
+$placeholders = array();
+
+foreach ($posts as $post) {
+    $values[] = $post['title'];
+    $values[] = $post['content'];
+    $placeholders[] = "(%s, %s)";
+}
+
+$query = "INSERT INTO {$wpdb->posts} (post_title, post_content) VALUES " . implode(', ', $placeholders);
+$wpdb->query($wpdb->prepare($query, $values));
+?&gt;</code></pre>
+                    </div>
+
+                    <h3>Update Operations</h3>
+                    <div class="code-example">
+                        <pre><code class="language-php">
+&lt;?php
+global $wpdb;
+
+// Update single row
+$result = $wpdb->update(
+    $wpdb->posts,
+    array(
+        'post_title' => 'Updated Title',
+        'post_content' => 'Updated content'
+    ),
+    array('ID' => 1), // WHERE clause
+    array('%s', '%s'), // Data format
+    array('%d') // WHERE format
+);
+
+if ($result === false) {
+    echo 'Update failed: ' . $wpdb->last_error;
+} else {
+    echo 'Updated ' . $result . ' rows';
+}
+
+// Update with custom query
+$wpdb->query(
+    $wpdb->prepare(
+        "UPDATE {$wpdb->posts} SET post_title = %s WHERE post_status = %s",
+        'New Title',
+        'draft'
+    )
+);
+?&gt;</code></pre>
+                    </div>
+
+                    <h3>Delete Operations</h3>
+                    <div class="code-example">
+                        <pre><code class="language-php">
+&lt;?php
+global $wpdb;
+
+// Delete single row
+$result = $wpdb->delete(
+    $wpdb->posts,
+    array('ID' => 1),
+    array('%d')
+);
+
+// Delete with custom query
+$wpdb->query(
+    $wpdb->prepare(
+        "DELETE FROM {$wpdb->posts} WHERE post_status = %s AND post_date < %s",
+        'draft',
+        '2023-01-01'
+    )
+);
+
+// Delete multiple rows
+$wpdb->query("DELETE FROM {$wpdb->posts} WHERE post_status = 'trash'");
+?&gt;</code></pre>
+                    </div>
+                </section>
+
+                <section class="lesson-section">
+                    <h2>Custom Tables</h2>
+                    <p>Sometimes you need to create custom tables for your plugin or theme functionality.</p>
+
+                    <h3>Creating Custom Tables</h3>
+                    <div class="code-example">
+                        <pre><code class="language-php">
+&lt;?php
+// Create custom table on plugin activation
+function create_custom_table() {
+    global $wpdb;
+    
+    $table_name = $wpdb->prefix . 'custom_data';
+    $charset_collate = $wpdb->get_charset_collate();
+    
+    $sql = "CREATE TABLE $table_name (
+        id mediumint(9) NOT NULL AUTO_INCREMENT,
+        title varchar(255) NOT NULL,
+        content text NOT NULL,
+        created_at datetime DEFAULT CURRENT_TIMESTAMP,
+        PRIMARY KEY (id)
+    ) $charset_collate;";
+    
+    require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
+    dbDelta($sql);
+}
+
+// Working with custom table
+function insert_custom_data($title, $content) {
+    global $wpdb;
+    
+    $table_name = $wpdb->prefix . 'custom_data';
+    
+    $result = $wpdb->insert(
+        $table_name,
+        array(
+            'title' => $title,
+            'content' => $content
+        ),
+        array('%s', '%s')
+    );
+    
+    return $result ? $wpdb->insert_id : false;
+}
+
+function get_custom_data($id) {
+    global $wpdb;
+    
+    $table_name = $wpdb->prefix . 'custom_data';
+    
+    return $wpdb->get_row(
+        $wpdb->prepare("SELECT * FROM $table_name WHERE id = %d", $id)
+    );
+}
+?&gt;</code></pre>
+                    </div>
+                </section>
+
+                <section class="lesson-section">
+                    <h2>Error Handling and Best Practices</h2>
+                    <p>Proper error handling and following best practices ensures your database operations are secure and reliable.</p>
+
+                    <h3>Error Handling</h3>
+                    <div class="code-example">
+                        <pre><code class="language-php">
+&lt;?php
+global $wpdb;
+
+// Check for errors
+$results = $wpdb->get_results("SELECT * FROM {$wpdb->posts}");
+
+if ($wpdb->last_error) {
+    error_log('Database error: ' . $wpdb->last_error);
+    return false;
+}
+
+// Safe query execution
+function safe_query($query, $params = array()) {
+    global $wpdb;
+    
+    if (!empty($params)) {
+        $query = $wpdb->prepare($query, $params);
+    }
+    
+    $results = $wpdb->get_results($query);
+    
+    if ($wpdb->last_error) {
+        error_log('Query error: ' . $wpdb->last_error);
+        return false;
+    }
+    
+    return $results;
+}
+
+// Usage
+$posts = safe_query(
+    "SELECT * FROM {$wpdb->posts} WHERE post_status = %s",
+    array('publish')
+);
+
+if ($posts === false) {
+    echo 'Query failed';
+} else {
+    echo 'Found ' . count($posts) . ' posts';
+}
+?&gt;</code></pre>
+                    </div>
+
+                    <h3>Performance Optimization</h3>
+                    <div class="code-example">
+                        <pre><code class="language-php">
+&lt;?php
+global $wpdb;
+
+// Use LIMIT for large datasets
+$posts = $wpdb->get_results(
+    "SELECT * FROM {$wpdb->posts} LIMIT 10"
+);
+
+// Use specific columns instead of *
+$titles = $wpdb->get_col(
+    "SELECT post_title FROM {$wpdb->posts} WHERE post_status = 'publish'"
+);
+
+// Use transactions for multiple operations
+$wpdb->query('START TRANSACTION');
+
+try {
+    $wpdb->insert($wpdb->posts, array('post_title' => 'Post 1'));
+    $wpdb->insert($wpdb->posts, array('post_title' => 'Post 2'));
+    
+    $wpdb->query('COMMIT');
+} catch (Exception $e) {
+    $wpdb->query('ROLLBACK');
+    error_log('Transaction failed: ' . $e->getMessage());
+}
+
+// Cache results when appropriate
+$cache_key = 'recent_posts';
+$posts = wp_cache_get($cache_key);
+
+if (false === $posts) {
+    $posts = $wpdb->get_results(
+        "SELECT * FROM {$wpdb->posts} WHERE post_status = 'publish' ORDER BY post_date DESC LIMIT 5"
+    );
+    wp_cache_set($cache_key, $posts, '', 3600); // Cache for 1 hour
+}
+?&gt;</code></pre>
+                    </div>
+                </section>
+
+                <section class="lesson-section">
+                    <h2>Interactive Exercise</h2>
+                    <div class="exercise-box">
+                        <h3>Practice: Database Operations</h3>
+                        <p>Create functions to perform basic database operations using WPDB.</p>
+                        
+                        <div class="code-editor">
+                            <div class="editor-header">
+                                <span>Your Code</span>
+                                <button class="run-code-btn">Run Code</button>
+                            </div>
+                            <textarea id="code-editor" class="code-textarea">
+&lt;?php
+// Create a function to get all published posts
+function get_published_posts() {
+    global $wpdb;
+    // Your code here
+}
+
+// Create a function to insert a new post
+function insert_new_post($title, $content) {
+    global $wpdb;
+    // Your code here
+}
+
+// Create a function to update post title
+function update_post_title($post_id, $new_title) {
+    global $wpdb;
+    // Your code here
+}
+
+// Test your functions
+echo "Testing database operations...\n";
+$posts = get_published_posts();
+echo "Found " . count($posts) . " published posts\n";
+
+$new_id = insert_new_post("Test Post", "This is a test post");
+echo "Inserted post with ID: " . $new_id . "\n";
+
+update_post_title($new_id, "Updated Test Post");
+echo "Updated post title\n";
+?&gt;</textarea>
+                            <div class="output-area">
+                                <h4>Output:</h4>
+                                <div id="code-output" class="output-content">
+                                    Click "Run Code" to see the result
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="solution-toggle">
+                            <button class="show-solution-btn">Show Solution</button>
+                            <div class="solution" style="display: none;">
+                                <h4>Solution:</h4>
+                                <pre><code class="language-php">
+&lt;?php
+function get_published_posts() {
+    global $wpdb;
+    return $wpdb->get_results(
+        $wpdb->prepare("SELECT * FROM {$wpdb->posts} WHERE post_status = %s", 'publish')
+    );
+}
+
+function insert_new_post($title, $content) {
+    global $wpdb;
+    $result = $wpdb->insert(
+        $wpdb->posts,
+        array(
+            'post_title' => $title,
+            'post_content' => $content,
+            'post_status' => 'publish',
+            'post_type' => 'post',
+            'post_date' => current_time('mysql')
+        ),
+        array('%s', '%s', '%s', '%s', '%s')
+    );
+    return $result ? $wpdb->insert_id : false;
+}
+
+function update_post_title($post_id, $new_title) {
+    global $wpdb;
+    return $wpdb->update(
+        $wpdb->posts,
+        array('post_title' => $new_title),
+        array('ID' => $post_id),
+        array('%s'),
+        array('%d')
+    );
+}
+
+echo "Testing database operations...\n";
+$posts = get_published_posts();
+echo "Found " . count($posts) . " published posts\n";
+
+$new_id = insert_new_post("Test Post", "This is a test post");
+echo "Inserted post with ID: " . $new_id . "\n";
+
+update_post_title($new_id, "Updated Test Post");
+echo "Updated post title\n";
+?&gt;</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="lesson-section">
+                    <h2>Key Takeaways</h2>
+                    <div class="takeaways">
+                        <div class="takeaway-item">
+                            <i class="fas fa-check-circle"></i>
+                            <div>
+                                <h4>Use WPDB Class</h4>
+                                <p>Always use WordPress's WPDB class for database operations to ensure security and compatibility.</p>
+                            </div>
+                        </div>
+                        <div class="takeaway-item">
+                            <i class="fas fa-check-circle"></i>
+                            <div>
+                                <h4>Prepared Statements</h4>
+                                <p>Use prepared statements to prevent SQL injection and ensure data integrity.</p>
+                            </div>
+                        </div>
+                        <div class="takeaway-item">
+                            <i class="fas fa-check-circle"></i>
+                            <div>
+                                <h4>Error Handling</h4>
+                                <p>Always check for errors and handle them appropriately in your database operations.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <div class="lesson-navigation">
+                    <a href="lesson2.html" class="nav-btn prev-btn">
+                        <i class="fas fa-arrow-left"></i>
+                        Previous Lesson
+                    </a>
+                    <a href="lesson4.html" class="nav-btn next-btn">
+                        Next Lesson
+                        <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+
+            <aside class="lesson-sidebar">
+                <div class="sidebar-section">
+                    <h3>Lesson Progress</h3>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 100%;"></div>
+                    </div>
+                    <p>Complete</p>
+                </div>
+
+                <div class="sidebar-section">
+                    <h3>Quick Navigation</h3>
+                    <ul class="sidebar-nav">
+                        <li><a href="#wpdb-intro">WPDB Introduction</a></li>
+                        <li><a href="#reading-data">Reading Data</a></li>
+                        <li><a href="#writing-data">Writing Data</a></li>
+                        <li><a href="#custom-tables">Custom Tables</a></li>
+                        <li><a href="#error-handling">Error Handling</a></li>
+                        <li><a href="#exercise">Interactive Exercise</a></li>
+                    </ul>
+                </div>
+
+                <div class="sidebar-section">
+                    <h3>Resources</h3>
+                    <ul class="resource-links">
+                        <li><a href="https://developer.wordpress.org/reference/classes/wpdb/" target="_blank">
+                            <i class="fas fa-external-link-alt"></i>
+                            WPDB Class Reference
+                        </a></li>
+                        <li><a href="https://developer.wordpress.org/reference/functions/wpdb-prepare/" target="_blank">
+                            <i class="fas fa-external-link-alt"></i>
+                            wpdb::prepare() Reference
+                        </a></li>
+                        <li><a href="https://developer.wordpress.org/plugins/database/" target="_blank">
+                            <i class="fas fa-external-link-alt"></i>
+                            Database Plugin Handbook
+                        </a></li>
+                    </ul>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <script src="../assets/js/main.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+    <script src="../assets/js/lesson.js"></script>
+</body>
+</html>

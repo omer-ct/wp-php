@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lesson 6: Plugin Development - WP PHP Course</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/lesson.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <a href="../index.html" style="text-decoration: none; color: inherit;">
+                    <i class="fab fa-wordpress"></i>
+                    <span>WP PHP Course</span>
+                </a>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="../index.html" class="nav-link">Home</a></li>
+                <li><a href="../index.html#lessons" class="nav-link">Lessons</a></li>
+                <li><a href="../index.html#exercises" class="nav-link">Exercises</a></li>
+                <li><a href="../index.html#resources" class="nav-link">Resources</a></li>
+            </ul>
+            <div class="hamburger">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </div>
+        </div>
+    </nav>
+
+    <main class="lesson-main">
+        <div class="lesson-container">
+            <div class="lesson-header">
+                <div class="lesson-breadcrumb">
+                    <a href="../index.html">Home</a> / 
+                    <a href="../index.html#lessons">Lessons</a> / 
+                    <span>Lesson 6</span>
+                </div>
+                <h1>Plugin Development</h1>
+                <div class="lesson-meta">
+                    <span><i class="fas fa-clock"></i> 120 minutes</span>
+                    <span><i class="fas fa-star"></i> Advanced</span>
+                    <span><i class="fas fa-book"></i> 5 sections</span>
+                </div>
+            </div>
+
+            <div class="lesson-content">
+                <section class="lesson-section">
+                    <h2>Plugin Structure and Best Practices</h2>
+                    <p>WordPress plugins extend the functionality of WordPress without modifying core files. A well-structured plugin follows WordPress coding standards and best practices.</p>
+                    
+                    <div class="info-box">
+                        <h3><i class="fas fa-info-circle"></i> Key Concepts</h3>
+                        <ul>
+                            <li><strong>Plugin Header:</strong> Required metadata for WordPress recognition</li>
+                            <li><strong>File Organization:</strong> Proper structure for maintainability</li>
+                            <li><strong>Security:</strong> Data validation and sanitization</li>
+                            <li><strong>Performance:</strong> Efficient code and database queries</li>
+                        </ul>
+                    </div>
+
+                    <div class="code-example">
+                        <h3>Basic Plugin Structure</h3>
+                        <pre><code class="language-php">
+&lt;?php
+/**
+ * Plugin Name: My Custom Plugin
+ * Plugin URI: https://example.com/plugin
+ * Description: A custom WordPress plugin for learning purposes
+ * Version: 1.0.0
+ * Author: Your Name
+ * Author URI: https://example.com
+ * License: GPL v2 or later
+ * License URI: https://www.gnu.org/licenses/gpl-2.0.html
+ * Text Domain: my-custom-plugin
+ * Domain Path: /languages
+ */
+
+// Prevent direct access
+if (!defined('ABSPATH')) {
+    exit;
+}
+
+// Define plugin constants
+define('MCP_PLUGIN_URL', plugin_dir_url(__FILE__));
+define('MCP_PLUGIN_PATH', plugin_dir_path(__FILE__));
+define('MCP_PLUGIN_VERSION', '1.0.0');
+
+// Main plugin class
+class MyCustomPlugin {
+    
+    public function __construct() {
+        add_action('init', array($this, 'init'));
+        add_action('admin_menu', array($this, 'add_admin_menu'));
+        register_activation_hook(__FILE__, array($this, 'activate'));
+        register_deactivation_hook(__FILE__, array($this, 'deactivate'));
+    }
+    
+    public function init() {
+        // Initialize plugin
+        load_plugin_textdomain('my-custom-plugin', false, dirname(plugin_basename(__FILE__)) . '/languages');
+    }
+    
+    public function activate() {
+        // Plugin activation tasks
+        $this->create_tables();
+        $this->set_default_options();
+    }
+    
+    public function deactivate() {
+        // Plugin deactivation tasks
+        // Clean up if necessary
+    }
+    
+    public function add_admin_menu() {
+        add_menu_page(
+            'My Plugin',
+            'My Plugin',
+            'manage_options',
+            'my-custom-plugin',
+            array($this, 'admin_page'),
+            'dashicons-admin-generic',
+            30
+        );
+    }
+    
+    public function admin_page() {
+        include MCP_PLUGIN_PATH . 'admin/admin-page.php';
+    }
+    
+    private function create_tables() {
+        global $wpdb;
+        
+        $table_name = $wpdb->prefix . 'my_plugin_data';
+        $charset_collate = $wpdb->get_charset_collate();
+        
+        $sql = "CREATE TABLE $table_name (
+            id mediumint(9) NOT NULL AUTO_INCREMENT,
+            title varchar(255) NOT NULL,
+            content text NOT NULL,
+            created_at datetime DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (id)
+        ) $charset_collate;";
+        
+        require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
+        dbDelta($sql);
+    }
+    
+    private function set_default_options() {
+        add_option('mcp_default_option', 'default_value');
+    }
+}
+
+// Initialize the plugin
+new MyCustomPlugin();
+?&gt;</code></pre>
+                    </div>
+                </section>
+
+                <section class="lesson-section">
+                    <h2>Admin Interface Development</h2>
+                    <p>Creating a professional admin interface for your plugin enhances user experience and makes your plugin more professional.</p>
+
+                    <h3>Admin Page Template</h3>
+                    <div class="code-example">
+                        <pre><code class="language-php">
+&lt;?php
+// admin/admin-page.php
+if (!defined('ABSPATH')) {
+    exit;
+}
+
+// Handle form submissions
+if (isset($_POST['mcp_submit']) && wp_verify_nonce($_POST['mcp_nonce'], 'mcp_action')) {
+    $title = sanitize_text_field($_POST['title']);
+    $content = sanitize_textarea_field($_POST['content']);
+    
+    global $wpdb;
+    $table_name = $wpdb->prefix . 'my_plugin_data';
+    
+    $wpdb->insert(
+        $table_name,
+        array(
+            'title' => $title,
+            'content' => $content
+        ),
+        array('%s', '%s')
+    );
+    
+    echo '&lt;div class="notice notice-success"&gt;&lt;p&gt;Data saved successfully!&lt;/p&gt;&lt;/div&gt;';
+}
+
+// Get existing data
+global $wpdb;
+$table_name = $wpdb->prefix . 'my_plugin_data';
+$items = $wpdb->get_results("SELECT * FROM $table_name ORDER BY created_at DESC");
+?&gt;
+
+&lt;div class="wrap"&gt;
+    &lt;h1&gt;My Custom Plugin&lt;/h1&gt;
+    
+    &lt;div class="card"&gt;
+        &lt;h2&gt;Add New Item&lt;/h2&gt;
+        &lt;form method="post" action=""&gt;
+            &lt;?php wp_nonce_field('mcp_action', 'mcp_nonce'); ?&gt;
+            
+            &lt;table class="form-table"&gt;
+                &lt;tr&gt;
+                    &lt;th&gt;&lt;label for="title"&gt;Title:&lt;/label&gt;&lt;/th&gt;
+                    &lt;td&gt;&lt;input type="text" id="title" name="title" class="regular-text" required /&gt;&lt;/td&gt;
+                &lt;/tr&gt;
+                &lt;tr&gt;
+                    &lt;th&gt;&lt;label for="content"&gt;Content:&lt;/label&gt;&lt;/th&gt;
+                    &lt;td&gt;&lt;textarea id="content" name="content" rows="5" cols="50" required&gt;&lt;/textarea&gt;&lt;/td&gt;
+                &lt;/tr&gt;
+            &lt;/table&gt;
+            
+            &lt;p class="submit"&gt;
+                &lt;input type="submit" name="mcp_submit" class="button-primary" value="Save Item" /&gt;
+            &lt;/p&gt;
+        &lt;/form&gt;
+    &lt;/div&gt;
+    
+    &lt;div class="card"&gt;
+        &lt;h2&gt;Existing Items&lt;/h2&gt;
+        &lt;table class="wp-list-table widefat fixed striped"&gt;
+            &lt;thead&gt;
+                &lt;tr&gt;
+                    &lt;th&gt;Title&lt;/th&gt;
+                    &lt;th&gt;Content&lt;/th&gt;
+                    &lt;th&gt;Date Created&lt;/th&gt;
+                    &lt;th&gt;Actions&lt;/th&gt;
+                &lt;/tr&gt;
+            &lt;/thead&gt;
+            &lt;tbody&gt;
+                &lt;?php foreach ($items as $item): ?&gt;
+                &lt;tr&gt;
+                    &lt;td&gt;&lt;?php echo esc_html($item-&gt;title); ?&gt;&lt;/td&gt;
+                    &lt;td&gt;&lt;?php echo esc_html(wp_trim_words($item-&gt;content, 10)); ?&gt;&lt;/td&gt;
+                    &lt;td&gt;&lt;?php echo esc_html($item-&gt;created_at); ?&gt;&lt;/td&gt;
+                    &lt;td&gt;
+                        &lt;a href="?page=my-custom-plugin&amp;action=edit&amp;id=&lt;?php echo $item-&gt;id; ?&gt;" class="button button-small"&gt;Edit&lt;/a&gt;
+                        &lt;a href="?page=my-custom-plugin&amp;action=delete&amp;id=&lt;?php echo $item-&gt;id; ?&gt;&amp;_wpnonce=&lt;?php echo wp_create_nonce('delete_item'); ?&gt;" class="button button-small button-link-delete" onclick="return confirm('Are you sure?')"&gt;Delete&lt;/a&gt;
+                    &lt;/td&gt;
+                &lt;/tr&gt;
+                &lt;?php endforeach; ?&gt;
+            &lt;/tbody&gt;
+        &lt;/table&gt;
+    &lt;/div&gt;
+&lt;/div&gt;
+?&gt;</code></pre>
+                    </div>
+
+                    <h3>Settings API Integration</h3>
+                    <div class="code-example">
+                        <pre><code class="language-php">
+&lt;?php
+// Add settings page
+add_action('admin_init', 'mcp_settings_init');
+
+function mcp_settings_init() {
+    register_setting('mcp_settings', 'mcp_options');
+    
+    add_settings_section(
+        'mcp_section',
+        'Plugin Settings',
+        'mcp_settings_section_callback',
+        'mcp_settings'
+    );
+    
+    add_settings_field(
+        'mcp_text_field',
+        'Text Field',
+        'mcp_text_field_callback',
+        'mcp_settings',
+        'mcp_section'
+    );
+    
+    add_settings_field(
+        'mcp_checkbox_field',
+        'Checkbox Field',
+        'mcp_checkbox_field_callback',
+        'mcp_settings',
+        'mcp_section'
+    );
+}
+
+function mcp_settings_section_callback() {
+    echo '&lt;p&gt;Configure your plugin settings below:&lt;/p&gt;';
+}
+
+function mcp_text_field_callback() {
+    $options = get_option('mcp_options');
+    $value = isset($options['text_field']) ? $options['text_field'] : '';
+    echo '&lt;input type="text" name="mcp_options[text_field]" value="' . esc_attr($value) . '" class="regular-text" /&gt;';
+}
+
+function mcp_checkbox_field_callback() {
+    $options = get_option('mcp_options');
+    $checked = isset($options['checkbox_field']) ? $options['checkbox_field'] : false;
+    echo '&lt;input type="checkbox" name="mcp_options[checkbox_field]" value="1" ' . checked(1, $checked, false) . ' /&gt;';
+    echo '&lt;span class="description"&gt;Enable this feature&lt;/span&gt;';
+}
+
+// Settings page callback
+function mcp_settings_page() {
+    ?&gt;
+    &lt;div class="wrap"&gt;
+        &lt;h1&gt;Plugin Settings&lt;/h1&gt;
+        &lt;form method="post" action="options.php"&gt;
+            &lt;?php
+            settings_fields('mcp_settings');
+            do_settings_sections('mcp_settings');
+            submit_button();
+            ?&gt;
+        &lt;/form&gt;
+    &lt;/div&gt;
+    &lt;?php
+}
+?&gt;</code></pre>
+                    </div>
+                </section>
+
+                <section class="lesson-section">
+                    <h2>Plugin Security Considerations</h2>
+                    <p>Security is paramount in plugin development. Always follow WordPress security best practices to protect your users.</p>
+
+                    <h3>Data Validation and Sanitization</h3>
+                    <div class="code-example">
+                        <pre><code class="language-php">
+&lt;?php
+// Security best practices
+class SecurePlugin {
+    
+    public function handle_form_submission() {
+        // Check nonce
+        if (!wp_verify_nonce($_POST['my_nonce'], 'my_action')) {
+            wp_die('Security check failed');
+        }
+        
+        // Check user permissions
+        if (!current_user_can('manage_options')) {
+            wp_die('Insufficient permissions');
+        }
+        
+        // Validate and sanitize input
+        $title = sanitize_text_field($_POST['title']);
+        $content = wp_kses_post($_POST['content']);
+        $email = sanitize_email($_POST['email']);
+        $url = esc_url_raw($_POST['url']);
+        $number = intval($_POST['number']);
+        
+        // Validate data
+        if (empty($title) || strlen($title) > 255) {
+            wp_die('Invalid title');
+        }
+        
+        if (!is_email($email)) {
+            wp_die('Invalid email address');
+        }
+        
+        if ($number < 0 || $number > 100) {
+            wp_die('Number must be between 0 and 100');
+        }
+        
+        // Process data
+        $this->save_data($title, $content, $email, $url, $number);
+    }
+    
+    public function save_data($title, $content, $email, $url, $number) {
+        global $wpdb;
+        
+        // Use prepared statements
+        $wpdb->insert(
+            $wpdb->prefix . 'my_plugin_data',
+            array(
+                'title' => $title,
+                'content' => $content,
+                'email' => $email,
+                'url' => $url,
+                'number' => $number
+            ),
+            array('%s', '%s', '%s', '%s', '%d')
+        );
+    }
+    
+    public function display_data() {
+        global $wpdb;
+        
+        // Escape output
+        $items = $wpdb->get_results("SELECT * FROM {$wpdb->prefix}my_plugin_data");
+        
+        foreach ($items as $item) {
+            echo '&lt;div&gt;';
+            echo '&lt;h3&gt;' . esc_html($item-&gt;title) . '&lt;/h3&gt;';
+            echo '&lt;p&gt;' . wp_kses_post($item-&gt;content) . '&lt;/p&gt;';
+            echo '&lt;a href="' . esc_url($item-&gt;url) . '"&gt;' . esc_html($item-&gt;email) . '&lt;/a&gt;';
+            echo '&lt;/div&gt;';
+        }
+    }
+    
+    public function ajax_handler() {
+        // Verify nonce for AJAX requests
+        check_ajax_referer('my_ajax_nonce', 'nonce');
+        
+        // Check permissions
+        if (!current_user_can('edit_posts')) {
+            wp_die('Insufficient permissions');
+        }
+        
+        $action = sanitize_text_field($_POST['action']);
+        
+        switch ($action) {
+            case 'get_data':
+                $this-&gt;ajax_get_data();
+                break;
+            case 'save_data':
+                $this-&gt;ajax_save_data();
+                break;
+            default:
+                wp_die('Invalid action');
+        }
+    }
+    
+    private function ajax_get_data() {
+        $data = $this-&gt;get_secure_data();
+        wp_send_json_success($data);
+    }
+    
+    private function ajax_save_data() {
+        $title = sanitize_text_field($_POST['title']);
+        $content = wp_kses_post($_POST['content']);
+        
+        $result = $this-&gt;save_data($title, $content, '', '', 0);
+        
+        if ($result) {
+            wp_send_json_success('Data saved successfully');
+        } else {
+            wp_send_json_error('Failed to save data');
+        }
+    }
+}
+?&gt;</code></pre>
+                    </div>
+                </section>
+
+                <section class="lesson-section">
+                    <h2>Plugin Performance Optimization</h2>
+                    <p>Optimizing your plugin for performance ensures it doesn't slow down WordPress sites.</p>
+
+                    <h3>Performance Best Practices</h3>
+                    <div class="code-example">
+                        <pre><code class="language-php">
+&lt;?php
+class OptimizedPlugin {
+    
+    public function __construct() {
+        // Only load admin functions when needed
+        if (is_admin()) {
+            add_action('admin_menu', array($this, 'add_admin_menu'));
+        }
+        
+        // Use hooks efficiently
+        add_action('wp_enqueue_scripts', array($this, 'enqueue_scripts'));
+        add_action('wp_ajax_my_action', array($this, 'ajax_handler'));
+        add_action('wp_ajax_nopriv_my_action', array($this, 'ajax_handler'));
+    }
+    
+    public function enqueue_scripts() {
+        // Only load scripts when needed
+        if (is_single() || is_page()) {
+            wp_enqueue_script(
+                'my-plugin-script',
+                plugin_dir_url(__FILE__) . 'assets/js/script.js',
+                array('jquery'),
+                '1.0.0',
+                true
+            );
+            
+            // Localize script for AJAX
+            wp_localize_script('my-plugin-script', 'myPluginAjax', array(
+                'ajaxurl' => admin_url('admin-ajax.php'),
+                'nonce' => wp_create_nonce('my_ajax_nonce')
+            ));
+        }
+    }
+    
+    public function get_cached_data($key) {
+        // Use WordPress caching
+        $data = wp_cache_get($key, 'my_plugin_cache');
+        
+        if (false === $data) {
+            $data = $this-&gt;fetch_data_from_database();
+            wp_cache_set($key, $data, 'my_plugin_cache', 3600); // Cache for 1 hour
+        }
+        
+        return $data;
+    }
+    
+    public function fetch_data_from_database() {
+        global $wpdb;
+        
+        // Use efficient queries
+        $query = $wpdb-&gt;prepare(
+            "SELECT * FROM {$wpdb-&gt;prefix}my_plugin_data WHERE status = %s ORDER BY created_at DESC LIMIT %d",
+            'active',
+            10
+        );
+        
+        return $wpdb-&gt;get_results($query);
+    }
+    
+    public function batch_process_data($items) {
+        global $wpdb;
+        
+        // Use transactions for batch operations
+        $wpdb-&gt;query('START TRANSACTION');
+        
+        try {
+            foreach ($items as $item) {
+                $wpdb-&gt;insert(
+                    $wpdb-&gt;prefix . 'my_plugin_data',
+                    array(
+                        'title' => $item['title'],
+                        'content' => $item['content']
+                    ),
+                    array('%s', '%s')
+                );
+            }
+            
+            $wpdb-&gt;query('COMMIT');
+            return true;
+        } catch (Exception $e) {
+            $wpdb-&gt;query('ROLLBACK');
+            return false;
+        }
+    }
+    
+    public function cleanup_old_data() {
+        global $wpdb;
+        
+        // Clean up old data periodically
+        $wpdb-&gt;query(
+            $wpdb-&gt;prepare(
+                "DELETE FROM {$wpdb-&gt;prefix}my_plugin_data WHERE created_at < %s",
+                date('Y-m-d H:i:s', strtotime('-30 days'))
+            )
+        );
+    }
+    
+    public function schedule_cleanup() {
+        if (!wp_next_scheduled('my_plugin_cleanup')) {
+            wp_schedule_event(time(), 'daily', 'my_plugin_cleanup');
+        }
+    }
+    
+    public function deactivate() {
+        // Clean up scheduled events
+        wp_clear_scheduled_hook('my_plugin_cleanup');
+        
+        // Clear plugin cache
+        wp_cache_flush_group('my_plugin_cache');
+    }
+}
+
+// Hook for scheduled cleanup
+add_action('my_plugin_cleanup', array($optimized_plugin, 'cleanup_old_data'));
+?&gt;</code></pre>
+                    </div>
+                </section>
+
+                <section class="lesson-section">
+                    <h2>Interactive Exercise</h2>
+                    <div class="exercise-box">
+                        <h3>Practice: Create a Complete Plugin</h3>
+                        <p>Create a simple contact form plugin with admin interface and database storage.</p>
+                        
+                        <div class="code-editor">
+                            <div class="editor-header">
+                                <span>Your Code</span>
+                                <button class="run-code-btn">Run Code</button>
+                            </div>
+                            <textarea id="code-editor" class="code-textarea">
+&lt;?php
+/**
+ * Plugin Name: Contact Form Plugin
+ * Description: A simple contact form plugin
+ * Version: 1.0.0
+ * Author: Your Name
+ */
+
+// Prevent direct access
+if (!defined('ABSPATH')) {
+    exit;
+}
+
+class ContactFormPlugin {
+    
+    public function __construct() {
+        add_action('init', array($this, 'init'));
+        add_action('admin_menu', array($this, 'add_admin_menu'));
+        add_action('wp_enqueue_scripts', array($this, 'enqueue_scripts'));
+        add_shortcode('contact_form', array($this, 'contact_form_shortcode'));
+        register_activation_hook(__FILE__, array($this, 'activate'));
+    }
+    
+    public function init() {
+        // Your initialization code here
+    }
+    
+    public function activate() {
+        // Your activation code here
+    }
+    
+    public function add_admin_menu() {
+        // Your admin menu code here
+    }
+    
+    public function enqueue_scripts() {
+        // Your script enqueue code here
+    }
+    
+    public function contact_form_shortcode($atts) {
+        // Your shortcode code here
+    }
+    
+    public function handle_form_submission() {
+        // Your form handling code here
+    }
+}
+
+// Initialize the plugin
+new ContactFormPlugin();
+?&gt;</textarea>
+                            <div class="output-area">
+                                <h4>Output:</h4>
+                                <div id="code-output" class="output-content">
+                                    Click "Run Code" to see the result
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="solution-toggle">
+                            <button class="show-solution-btn">Show Solution</button>
+                            <div class="solution" style="display: none;">
+                                <h4>Solution:</h4>
+                                <pre><code class="language-php">
+&lt;?php
+/**
+ * Plugin Name: Contact Form Plugin
+ * Description: A simple contact form plugin
+ * Version: 1.0.0
+ * Author: Your Name
+ */
+
+if (!defined('ABSPATH')) {
+    exit;
+}
+
+class ContactFormPlugin {
+    
+    public function __construct() {
+        add_action('init', array($this, 'init'));
+        add_action('admin_menu', array($this, 'add_admin_menu'));
+        add_action('wp_enqueue_scripts', array($this, 'enqueue_scripts'));
+        add_shortcode('contact_form', array($this, 'contact_form_shortcode'));
+        add_action('wp_ajax_submit_contact', array($this, 'handle_form_submission'));
+        add_action('wp_ajax_nopriv_submit_contact', array($this, 'handle_form_submission'));
+        register_activation_hook(__FILE__, array($this, 'activate'));
+    }
+    
+    public function init() {
+        load_plugin_textdomain('contact-form-plugin', false, dirname(plugin_basename(__FILE__)) . '/languages');
+    }
+    
+    public function activate() {
+        global $wpdb;
+        
+        $table_name = $wpdb->prefix . 'contact_submissions';
+        $charset_collate = $wpdb->get_charset_collate();
+        
+        $sql = "CREATE TABLE $table_name (
+            id mediumint(9) NOT NULL AUTO_INCREMENT,
+            name varchar(255) NOT NULL,
+            email varchar(255) NOT NULL,
+            message text NOT NULL,
+            created_at datetime DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (id)
+        ) $charset_collate;";
+        
+        require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
+        dbDelta($sql);
+    }
+    
+    public function add_admin_menu() {
+        add_menu_page(
+            'Contact Submissions',
+            'Contact Form',
+            'manage_options',
+            'contact-submissions',
+            array($this, 'admin_page'),
+            'dashicons-email',
+            30
+        );
+    }
+    
+    public function admin_page() {
+        global $wpdb;
+        $table_name = $wpdb->prefix . 'contact_submissions';
+        $submissions = $wpdb->get_results("SELECT * FROM $table_name ORDER BY created_at DESC");
+        
+        echo '&lt;div class="wrap"&gt;';
+        echo '&lt;h1&gt;Contact Form Submissions&lt;/h1&gt;';
+        echo '&lt;table class="wp-list-table widefat fixed striped"&gt;';
+        echo '&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Name&lt;/th&gt;&lt;th&gt;Email&lt;/th&gt;&lt;th&gt;Message&lt;/th&gt;&lt;th&gt;Date&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;';
+        echo '&lt;tbody&gt;';
+        foreach ($submissions as $submission) {
+            echo '&lt;tr&gt;';
+            echo '&lt;td&gt;' . esc_html($submission->name) . '&lt;/td&gt;';
+            echo '&lt;td&gt;' . esc_html($submission->email) . '&lt;/td&gt;';
+            echo '&lt;td&gt;' . esc_html(wp_trim_words($submission->message, 10)) . '&lt;/td&gt;';
+            echo '&lt;td&gt;' . esc_html($submission->created_at) . '&lt;/td&gt;';
+            echo '&lt;/tr&gt;';
+        }
+        echo '&lt;/tbody&gt;&lt;/table&gt;';
+        echo '&lt;/div&gt;';
+    }
+    
+    public function enqueue_scripts() {
+        wp_enqueue_script('jquery');
+        wp_localize_script('jquery', 'contactAjax', array(
+            'ajaxurl' => admin_url('admin-ajax.php'),
+            'nonce' => wp_create_nonce('contact_nonce')
+        ));
+    }
+    
+    public function contact_form_shortcode($atts) {
+        ob_start();
+        ?&gt;
+        &lt;div class="contact-form"&gt;
+            &lt;form id="contact-form"&gt;
+                &lt;p&gt;
+                    &lt;label for="name"&gt;Name:&lt;/label&gt;
+                    &lt;input type="text" id="name" name="name" required /&gt;
+                &lt;/p&gt;
+                &lt;p&gt;
+                    &lt;label for="email"&gt;Email:&lt;/label&gt;
+                    &lt;input type="email" id="email" name="email" required /&gt;
+                &lt;/p&gt;
+                &lt;p&gt;
+                    &lt;label for="message"&gt;Message:&lt;/label&gt;
+                    &lt;textarea id="message" name="message" rows="5" required&gt;&lt;/textarea&gt;
+                &lt;/p&gt;
+                &lt;p&gt;
+                    &lt;button type="submit"&gt;Send Message&lt;/button&gt;
+                &lt;/p&gt;
+            &lt;/form&gt;
+            &lt;div id="contact-response"&gt;&lt;/div&gt;
+        &lt;/div&gt;
+        
+        &lt;script&gt;
+        jQuery(document).ready(function($) {
+            $('#contact-form').on('submit', function(e) {
+                e.preventDefault();
+                
+                var formData = {
+                    action: 'submit_contact',
+                    nonce: contactAjax.nonce,
+                    name: $('#name').val(),
+                    email: $('#email').val(),
+                    message: $('#message').val()
+                };
+                
+                $.post(contactAjax.ajaxurl, formData, function(response) {
+                    if (response.success) {
+                        $('#contact-response').html('&lt;div class="success"&gt;Message sent successfully!&lt;/div&gt;');
+                        $('#contact-form')[0].reset();
+                    } else {
+                        $('#contact-response').html('&lt;div class="error"&gt;Error sending message.&lt;/div&gt;');
+                    }
+                });
+            });
+        });
+        &lt;/script&gt;
+        &lt;?php
+        return ob_get_clean();
+    }
+    
+    public function handle_form_submission() {
+        check_ajax_referer('contact_nonce', 'nonce');
+        
+        $name = sanitize_text_field($_POST['name']);
+        $email = sanitize_email($_POST['email']);
+        $message = sanitize_textarea_field($_POST['message']);
+        
+        if (empty($name) || empty($email) || empty($message)) {
+            wp_send_json_error('All fields are required');
+        }
+        
+        if (!is_email($email)) {
+            wp_send_json_error('Invalid email address');
+        }
+        
+        global $wpdb;
+        $table_name = $wpdb->prefix . 'contact_submissions';
+        
+        $result = $wpdb->insert(
+            $table_name,
+            array(
+                'name' => $name,
+                'email' => $email,
+                'message' => $message
+            ),
+            array('%s', '%s', '%s')
+        );
+        
+        if ($result) {
+            // Send email notification
+            $to = get_option('admin_email');
+            $subject = 'New contact form submission from ' . $name;
+            $body = "Name: {$name}\nEmail: {$email}\nMessage: {$message}";
+            wp_mail($to, $subject, $body);
+            
+            wp_send_json_success('Message sent successfully');
+        } else {
+            wp_send_json_error('Failed to save message');
+        }
+    }
+}
+
+new ContactFormPlugin();
+?&gt;</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="lesson-section">
+                    <h2>Key Takeaways</h2>
+                    <div class="takeaways">
+                        <div class="takeaway-item">
+                            <i class="fas fa-check-circle"></i>
+                            <div>
+                                <h4>Plugin Structure</h4>
+                                <p>Follow WordPress coding standards and organize your plugin files properly.</p>
+                            </div>
+                        </div>
+                        <div class="takeaway-item">
+                            <i class="fas fa-check-circle"></i>
+                            <div>
+                                <h4>Security First</h4>
+                                <p>Always validate, sanitize, and escape data to protect your users.</p>
+                            </div>
+                        </div>
+                        <div class="takeaway-item">
+                            <i class="fas fa-check-circle"></i>
+                            <div>
+                                <h4>Performance Matters</h4>
+                                <p>Optimize your plugin for speed and efficiency to provide the best user experience.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <div class="lesson-navigation">
+                    <a href="lesson5.html" class="nav-btn prev-btn">
+                        <i class="fas fa-arrow-left"></i>
+                        Previous Lesson
+                    </a>
+                    <a href="../index.html" class="nav-btn next-btn">
+                        Back to Course
+                        <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+
+            <aside class="lesson-sidebar">
+                <div class="sidebar-section">
+                    <h3>Lesson Progress</h3>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 100%;"></div>
+                    </div>
+                    <p>Complete</p>
+                </div>
+
+                <div class="sidebar-section">
+                    <h3>Quick Navigation</h3>
+                    <ul class="sidebar-nav">
+                        <li><a href="#plugin-structure">Plugin Structure</a></li>
+                        <li><a href="#admin-interface">Admin Interface</a></li>
+                        <li><a href="#security">Security</a></li>
+                        <li><a href="#performance">Performance</a></li>
+                        <li><a href="#exercise">Interactive Exercise</a></li>
+                    </ul>
+                </div>
+
+                <div class="sidebar-section">
+                    <h3>Resources</h3>
+                    <ul class="resource-links">
+                        <li><a href="https://developer.wordpress.org/plugins/" target="_blank">
+                            <i class="fas fa-external-link-alt"></i>
+                            Plugin Development Handbook
+                        </a></li>
+                        <li><a href="https://developer.wordpress.org/plugins/security/" target="_blank">
+                            <i class="fas fa-external-link-alt"></i>
+                            Plugin Security Guide
+                        </a></li>
+                        <li><a href="https://developer.wordpress.org/plugins/wordpress-org/" target="_blank">
+                            <i class="fas fa-external-link-alt"></i>
+                            WordPress.org Plugin Guidelines
+                        </a></li>
+                    </ul>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <script src="../assets/js/main.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+    <script src="../assets/js/lesson.js"></script>
+</body>
+</html>

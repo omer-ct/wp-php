@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lesson 4: Custom Post Types & Taxonomies - WP PHP Course</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/lesson.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <a href="../index.html" style="text-decoration: none; color: inherit;">
+                    <i class="fab fa-wordpress"></i>
+                    <span>WP PHP Course</span>
+                </a>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="../index.html" class="nav-link">Home</a></li>
+                <li><a href="../index.html#lessons" class="nav-link">Lessons</a></li>
+                <li><a href="../index.html#exercises" class="nav-link">Exercises</a></li>
+                <li><a href="../index.html#resources" class="nav-link">Resources</a></li>
+            </ul>
+            <div class="hamburger">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </div>
+        </div>
+    </nav>
+
+    <main class="lesson-main">
+        <div class="lesson-container">
+            <div class="lesson-header">
+                <div class="lesson-breadcrumb">
+                    <a href="../index.html">Home</a> / 
+                    <a href="../index.html#lessons">Lessons</a> / 
+                    <span>Lesson 4</span>
+                </div>
+                <h1>Custom Post Types & Taxonomies</h1>
+                <div class="lesson-meta">
+                    <span><i class="fas fa-clock"></i> 90 minutes</span>
+                    <span><i class="fas fa-star"></i> Intermediate</span>
+                    <span><i class="fas fa-book"></i> 4 sections</span>
+                </div>
+            </div>
+
+            <div class="lesson-content">
+                <section class="lesson-section">
+                    <h2>Understanding Custom Post Types</h2>
+                    <p>Custom Post Types (CPTs) allow you to create different types of content beyond the default posts and pages. They're perfect for organizing content like products, events, testimonials, or any custom content structure.</p>
+                    
+                    <div class="info-box">
+                        <h3><i class="fas fa-info-circle"></i> Key Concepts</h3>
+                        <ul>
+                            <li><strong>Post Types:</strong> Different content structures (posts, pages, custom types)</li>
+                            <li><strong>Taxonomies:</strong> Ways to organize and categorize content</li>
+                            <li><strong>Meta Fields:</strong> Additional data for your content</li>
+                            <li><strong>Admin Interface:</strong> Custom admin panels for your content</li>
+                        </ul>
+                    </div>
+
+                    <div class="code-example">
+                        <h3>Basic Custom Post Type</h3>
+                        <pre><code class="language-php">
+&lt;?php
+// Register a custom post type
+add_action('init', 'register_product_post_type');
+
+function register_product_post_type() {
+    $labels = array(
+        'name' => 'Products',
+        'singular_name' => 'Product',
+        'menu_name' => 'Products',
+        'add_new' => 'Add New Product',
+        'add_new_item' => 'Add New Product',
+        'edit_item' => 'Edit Product',
+        'new_item' => 'New Product',
+        'view_item' => 'View Product',
+        'search_items' => 'Search Products',
+        'not_found' => 'No products found',
+        'not_found_in_trash' => 'No products found in trash'
+    );
+
+    $args = array(
+        'labels' => $labels,
+        'public' => true,
+        'publicly_queryable' => true,
+        'show_ui' => true,
+        'show_in_menu' => true,
+        'query_var' => true,
+        'rewrite' => array('slug' => 'product'),
+        'capability_type' => 'post',
+        'has_archive' => true,
+        'hierarchical' => false,
+        'menu_position' => 5,
+        'menu_icon' => 'dashicons-cart',
+        'supports' => array('title', 'editor', 'thumbnail', 'excerpt')
+    );
+
+    register_post_type('product', $args);
+}
+?&gt;</code></pre>
+                    </div>
+                </section>
+
+                <section class="lesson-section">
+                    <h2>Advanced Custom Post Type Configuration</h2>
+                    <p>Custom post types can be configured with various options to match your specific needs.</p>
+
+                    <h3>Advanced CPT Options</h3>
+                    <div class="code-example">
+                        <pre><code class="language-php">
+&lt;?php
+add_action('init', 'register_event_post_type');
+
+function register_event_post_type() {
+    $args = array(
+        'labels' => array(
+            'name' => 'Events',
+            'singular_name' => 'Event'
+        ),
+        'public' => true,
+        'show_ui' => true,
+        'show_in_menu' => true,
+        'show_in_admin_bar' => true,
+        'show_in_nav_menus' => true,
+        'can_export' => true,
+        'has_archive' => true,
+        'exclude_from_search' => false,
+        'publicly_queryable' => true,
+        'capability_type' => 'post',
+        'show_in_rest' => true, // Enable Gutenberg editor
+        'supports' => array(
+            'title',
+            'editor',
+            'thumbnail',
+            'excerpt',
+            'custom-fields',
+            'revisions',
+            'page-attributes'
+        ),
+        'rewrite' => array(
+            'slug' => 'events',
+            'with_front' => false
+        ),
+        'menu_position' => 5,
+        'menu_icon' => 'dashicons-calendar-alt',
+        'hierarchical' => false,
+        'show_in_graphql' => true // Enable GraphQL support
+    );
+
+    register_post_type('event', $args);
+}
+?&gt;</code></pre>
+                    </div>
+
+                    <h3>Custom Post Type with Custom Capabilities</h3>
+                    <div class="code-example">
+                        <pre><code class="language-php">
+&lt;?php
+add_action('init', 'register_premium_post_type');
+
+function register_premium_post_type() {
+    $args = array(
+        'labels' => array(
+            'name' => 'Premium Content',
+            'singular_name' => 'Premium Content'
+        ),
+        'public' => true,
+        'show_ui' => true,
+        'capability_type' => array('premium_content', 'premium_contents'),
+        'map_meta_cap' => true,
+        'supports' => array('title', 'editor', 'thumbnail'),
+        'rewrite' => array('slug' => 'premium'),
+        'menu_icon' => 'dashicons-star-filled'
+    );
+
+    register_post_type('premium_content', $args);
+}
+
+// Add custom capabilities
+add_action('admin_init', 'add_premium_capabilities');
+
+function add_premium_capabilities() {
+    $role = get_role('administrator');
+    $role->add_cap('edit_premium_content');
+    $role->add_cap('read_premium_content');
+    $role->add_cap('delete_premium_content');
+    $role->add_cap('edit_premium_contents');
+    $role->add_cap('edit_others_premium_contents');
+    $role->add_cap('publish_premium_contents');
+    $role->add_cap('read_private_premium_contents');
+    $role->add_cap('delete_premium_contents');
+}
+?&gt;</code></pre>
+                    </div>
+                </section>
+
+                <section class="lesson-section">
+                    <h2>Custom Taxonomies</h2>
+                    <p>Taxonomies help organize and categorize your custom post types. WordPress has built-in taxonomies (categories and tags), but you can create custom ones.</p>
+
+                    <h3>Registering Custom Taxonomies</h3>
+                    <div class="code-example">
+                        <pre><code class="language-php">
+&lt;?php
+// Register custom taxonomy for products
+add_action('init', 'register_product_taxonomies');
+
+function register_product_taxonomies() {
+    // Product Category (hierarchical like categories)
+    $category_labels = array(
+        'name' => 'Product Categories',
+        'singular_name' => 'Product Category',
+        'search_items' => 'Search Product Categories',
+        'all_items' => 'All Product Categories',
+        'parent_item' => 'Parent Product Category',
+        'parent_item_colon' => 'Parent Product Category:',
+        'edit_item' => 'Edit Product Category',
+        'update_item' => 'Update Product Category',
+        'add_new_item' => 'Add New Product Category',
+        'new_item_name' => 'New Product Category Name',
+        'menu_name' => 'Product Categories'
+    );
+
+    register_taxonomy('product_category', array('product'), array(
+        'hierarchical' => true,
+        'labels' => $category_labels,
+        'show_ui' => true,
+        'show_admin_column' => true,
+        'query_var' => true,
+        'rewrite' => array('slug' => 'product-category'),
+        'show_in_rest' => true
+    ));
+
+    // Product Tags (non-hierarchical like tags)
+    $tag_labels = array(
+        'name' => 'Product Tags',
+        'singular_name' => 'Product Tag',
+        'search_items' => 'Search Product Tags',
+        'all_items' => 'All Product Tags',
+        'edit_item' => 'Edit Product Tag',
+        'update_item' => 'Update Product Tag',
+        'add_new_item' => 'Add New Product Tag',
+        'new_item_name' => 'New Product Tag Name',
+        'menu_name' => 'Product Tags'
+    );
+
+    register_taxonomy('product_tag', array('product'), array(
+        'hierarchical' => false,
+        'labels' => $tag_labels,
+        'show_ui' => true,
+        'show_admin_column' => true,
+        'query_var' => true,
+        'rewrite' => array('slug' => 'product-tag'),
+        'show_in_rest' => true
+    ));
+}
+?&gt;</code></pre>
+                    </div>
+
+                    <h3>Working with Custom Taxonomies</h3>
+                    <div class="code-example">
+                        <pre><code class="language-php">
+&lt;?php
+// Get terms from custom taxonomy
+function get_product_categories() {
+    $terms = get_terms(array(
+        'taxonomy' => 'product_category',
+        'hide_empty' => false,
+    ));
+    
+    return $terms;
+}
+
+// Get posts by taxonomy term
+function get_products_by_category($category_slug) {
+    $args = array(
+        'post_type' => 'product',
+        'tax_query' => array(
+            array(
+                'taxonomy' => 'product_category',
+                'field' => 'slug',
+                'terms' => $category_slug,
+            ),
+        ),
+    );
+    
+    return get_posts($args);
+}
+
+// Add taxonomy terms programmatically
+function add_sample_product_categories() {
+    wp_insert_term('Electronics', 'product_category');
+    wp_insert_term('Clothing', 'product_category');
+    wp_insert_term('Books', 'product_category');
+}
+
+// Get taxonomy terms for a specific post
+function get_product_taxonomies($post_id) {
+    $categories = wp_get_post_terms($post_id, 'product_category');
+    $tags = wp_get_post_terms($post_id, 'product_tag');
+    
+    return array(
+        'categories' => $categories,
+        'tags' => $tags
+    );
+}
+?&gt;</code></pre>
+                    </div>
+                </section>
+
+                <section class="lesson-section">
+                    <h2>Custom Meta Fields</h2>
+                    <p>Custom meta fields allow you to store additional data for your custom post types.</p>
+
+                    <h3>Adding Custom Meta Boxes</h3>
+                    <div class="code-example">
+                        <pre><code class="language-php">
+&lt;?php
+// Add meta box for product information
+add_action('add_meta_boxes', 'add_product_meta_boxes');
+add_action('save_post', 'save_product_meta_boxes');
+
+function add_product_meta_boxes() {
+    add_meta_box(
+        'product_details',
+        'Product Details',
+        'product_meta_box_callback',
+        'product',
+        'normal',
+        'high'
+    );
+}
+
+function product_meta_box_callback($post) {
+    // Add nonce for security
+    wp_nonce_field('save_product_meta', 'product_meta_nonce');
+    
+    // Get existing values
+    $price = get_post_meta($post->ID, '_product_price', true);
+    $sku = get_post_meta($post->ID, '_product_sku', true);
+    $stock = get_post_meta($post->ID, '_product_stock', true);
+    
+    echo '&lt;table class="form-table"&gt;';
+    echo '&lt;tr&gt;';
+    echo '&lt;th&gt;&lt;label for="product_price"&gt;Price:&lt;/label&gt;&lt;/th&gt;';
+    echo '&lt;td&gt;&lt;input type="text" id="product_price" name="product_price" value="' . esc_attr($price) . '" /&gt;&lt;/td&gt;';
+    echo '&lt;/tr&gt;';
+    echo '&lt;tr&gt;';
+    echo '&lt;th&gt;&lt;label for="product_sku"&gt;SKU:&lt;/label&gt;&lt;/th&gt;';
+    echo '&lt;td&gt;&lt;input type="text" id="product_sku" name="product_sku" value="' . esc_attr($sku) . '" /&gt;&lt;/td&gt;';
+    echo '&lt;/tr&gt;';
+    echo '&lt;tr&gt;';
+    echo '&lt;th&gt;&lt;label for="product_stock"&gt;Stock:&lt;/label&gt;&lt;/th&gt;';
+    echo '&lt;td&gt;&lt;input type="number" id="product_stock" name="product_stock" value="' . esc_attr($stock) . '" /&gt;&lt;/td&gt;';
+    echo '&lt;/tr&gt;';
+    echo '&lt;/table&gt;';
+}
+
+function save_product_meta_boxes($post_id) {
+    // Check if nonce is valid
+    if (!isset($_POST['product_meta_nonce']) || !wp_verify_nonce($_POST['product_meta_nonce'], 'save_product_meta')) {
+        return;
+    }
+    
+    // Check if user has permission
+    if (!current_user_can('edit_post', $post_id)) {
+        return;
+    }
+    
+    // Check if this is an autosave
+    if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) {
+        return;
+    }
+    
+    // Save meta fields
+    if (isset($_POST['product_price'])) {
+        update_post_meta($post_id, '_product_price', sanitize_text_field($_POST['product_price']));
+    }
+    
+    if (isset($_POST['product_sku'])) {
+        update_post_meta($post_id, '_product_sku', sanitize_text_field($_POST['product_sku']));
+    }
+    
+    if (isset($_POST['product_stock'])) {
+        update_post_meta($post_id, '_product_stock', intval($_POST['product_stock']));
+    }
+}
+?&gt;</code></pre>
+                    </div>
+                </section>
+
+                <section class="lesson-section">
+                    <h2>Interactive Exercise</h2>
+                    <div class="exercise-box">
+                        <h3>Practice: Create a Custom Post Type</h3>
+                        <p>Create a custom post type for "Testimonials" with custom taxonomies and meta fields.</p>
+                        
+                        <div class="code-editor">
+                            <div class="editor-header">
+                                <span>Your Code</span>
+                                <button class="run-code-btn">Run Code</button>
+                            </div>
+                            <textarea id="code-editor" class="code-textarea">
+&lt;?php
+// Create a custom post type for testimonials
+function register_testimonial_post_type() {
+    // Your code here
+}
+
+// Create a custom taxonomy for testimonial categories
+function register_testimonial_taxonomies() {
+    // Your code here
+}
+
+// Add meta box for testimonial details
+function add_testimonial_meta_boxes() {
+    // Your code here
+}
+
+// Save testimonial meta data
+function save_testimonial_meta($post_id) {
+    // Your code here
+}
+
+// Hook everything up
+add_action('init', 'register_testimonial_post_type');
+add_action('init', 'register_testimonial_taxonomies');
+add_action('add_meta_boxes', 'add_testimonial_meta_boxes');
+add_action('save_post', 'save_testimonial_meta');
+
+echo "Testimonial post type registered successfully!\n";
+?&gt;</textarea>
+                            <div class="output-area">
+                                <h4>Output:</h4>
+                                <div id="code-output" class="output-content">
+                                    Click "Run Code" to see the result
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="solution-toggle">
+                            <button class="show-solution-btn">Show Solution</button>
+                            <div class="solution" style="display: none;">
+                                <h4>Solution:</h4>
+                                <pre><code class="language-php">
+&lt;?php
+function register_testimonial_post_type() {
+    $args = array(
+        'labels' => array(
+            'name' => 'Testimonials',
+            'singular_name' => 'Testimonial'
+        ),
+        'public' => true,
+        'show_ui' => true,
+        'show_in_menu' => true,
+        'supports' => array('title', 'editor', 'thumbnail'),
+        'rewrite' => array('slug' => 'testimonial'),
+        'menu_icon' => 'dashicons-format-quote'
+    );
+    register_post_type('testimonial', $args);
+}
+
+function register_testimonial_taxonomies() {
+    register_taxonomy('testimonial_category', 'testimonial', array(
+        'hierarchical' => true,
+        'labels' => array(
+            'name' => 'Testimonial Categories',
+            'singular_name' => 'Testimonial Category'
+        ),
+        'show_ui' => true,
+        'show_admin_column' => true,
+        'rewrite' => array('slug' => 'testimonial-category')
+    ));
+}
+
+function add_testimonial_meta_boxes() {
+    add_meta_box(
+        'testimonial_details',
+        'Testimonial Details',
+        'testimonial_meta_callback',
+        'testimonial',
+        'normal',
+        'high'
+    );
+}
+
+function testimonial_meta_callback($post) {
+    wp_nonce_field('save_testimonial_meta', 'testimonial_meta_nonce');
+    $author = get_post_meta($post->ID, '_testimonial_author', true);
+    $company = get_post_meta($post->ID, '_testimonial_company', true);
+    $rating = get_post_meta($post->ID, '_testimonial_rating', true);
+    
+    echo '&lt;table class="form-table"&gt;';
+    echo '&lt;tr&gt;&lt;th&gt;Author:&lt;/th&gt;&lt;td&gt;&lt;input type="text" name="testimonial_author" value="' . esc_attr($author) . '" /&gt;&lt;/td&gt;&lt;/tr&gt;';
+    echo '&lt;tr&gt;&lt;th&gt;Company:&lt;/th&gt;&lt;td&gt;&lt;input type="text" name="testimonial_company" value="' . esc_attr($company) . '" /&gt;&lt;/td&gt;&lt;/tr&gt;';
+    echo '&lt;tr&gt;&lt;th&gt;Rating:&lt;/th&gt;&lt;td&gt;&lt;select name="testimonial_rating"&gt;';
+    for ($i = 1; $i <= 5; $i++) {
+        $selected = ($rating == $i) ? 'selected' : '';
+        echo "&lt;option value='{$i}' {$selected}&gt;{$i} Star&lt;/option&gt;";
+    }
+    echo '&lt;/select&gt;&lt;/td&gt;&lt;/tr&gt;';
+    echo '&lt;/table&gt;';
+}
+
+function save_testimonial_meta($post_id) {
+    if (!isset($_POST['testimonial_meta_nonce']) || !wp_verify_nonce($_POST['testimonial_meta_nonce'], 'save_testimonial_meta')) {
+        return;
+    }
+    
+    if (isset($_POST['testimonial_author'])) {
+        update_post_meta($post_id, '_testimonial_author', sanitize_text_field($_POST['testimonial_author']));
+    }
+    if (isset($_POST['testimonial_company'])) {
+        update_post_meta($post_id, '_testimonial_company', sanitize_text_field($_POST['testimonial_company']));
+    }
+    if (isset($_POST['testimonial_rating'])) {
+        update_post_meta($post_id, '_testimonial_rating', intval($_POST['testimonial_rating']));
+    }
+}
+
+add_action('init', 'register_testimonial_post_type');
+add_action('init', 'register_testimonial_taxonomies');
+add_action('add_meta_boxes', 'add_testimonial_meta_boxes');
+add_action('save_post', 'save_testimonial_meta');
+
+echo "Testimonial post type registered successfully!\n";
+?&gt;</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="lesson-section">
+                    <h2>Key Takeaways</h2>
+                    <div class="takeaways">
+                        <div class="takeaway-item">
+                            <i class="fas fa-check-circle"></i>
+                            <div>
+                                <h4>Custom Post Types</h4>
+                                <p>Create structured content types that match your specific needs and use cases.</p>
+                            </div>
+                        </div>
+                        <div class="takeaway-item">
+                            <i class="fas fa-check-circle"></i>
+                            <div>
+                                <h4>Taxonomies</h4>
+                                <p>Organize your content with custom taxonomies for better content management.</p>
+                            </div>
+                        </div>
+                        <div class="takeaway-item">
+                            <i class="fas fa-check-circle"></i>
+                            <div>
+                                <h4>Meta Fields</h4>
+                                <p>Store additional data with custom meta fields to extend your content structure.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <div class="lesson-navigation">
+                    <a href="lesson3.html" class="nav-btn prev-btn">
+                        <i class="fas fa-arrow-left"></i>
+                        Previous Lesson
+                    </a>
+                    <a href="lesson5.html" class="nav-btn next-btn">
+                        Next Lesson
+                        <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+
+            <aside class="lesson-sidebar">
+                <div class="sidebar-section">
+                    <h3>Lesson Progress</h3>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 100%;"></div>
+                    </div>
+                    <p>Complete</p>
+                </div>
+
+                <div class="sidebar-section">
+                    <h3>Quick Navigation</h3>
+                    <ul class="sidebar-nav">
+                        <li><a href="#custom-post-types">Custom Post Types</a></li>
+                        <li><a href="#advanced-cpt">Advanced CPT</a></li>
+                        <li><a href="#taxonomies">Custom Taxonomies</a></li>
+                        <li><a href="#meta-fields">Custom Meta Fields</a></li>
+                        <li><a href="#exercise">Interactive Exercise</a></li>
+                    </ul>
+                </div>
+
+                <div class="sidebar-section">
+                    <h3>Resources</h3>
+                    <ul class="resource-links">
+                        <li><a href="https://developer.wordpress.org/plugins/post-types/" target="_blank">
+                            <i class="fas fa-external-link-alt"></i>
+                            Custom Post Types Handbook
+                        </a></li>
+                        <li><a href="https://developer.wordpress.org/reference/functions/register_post_type/" target="_blank">
+                            <i class="fas fa-external-link-alt"></i>
+                            register_post_type() Reference
+                        </a></li>
+                        <li><a href="https://developer.wordpress.org/reference/functions/register_taxonomy/" target="_blank">
+                            <i class="fas fa-external-link-alt"></i>
+                            register_taxonomy() Reference
+                        </a></li>
+                    </ul>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <script src="../assets/js/main.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+    <script src="../assets/js/lesson.js"></script>
+</body>
+</html>

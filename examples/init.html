@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Theme Initialization - Professional Examples</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/lesson.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <a href="../index.html" style="text-decoration: none; color: inherit;">
+                    <i class="fab fa-wordpress"></i>
+                    <span>WP PHP Course</span>
+                </a>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="../index.html" class="nav-link">Home</a></li>
+                <li><a href="../index.html#lessons" class="nav-link">Lessons</a></li>
+                <li><a href="../index.html#examples" class="nav-link">Examples</a></li>
+                <li><a href="../index.html#technologies" class="nav-link">Technologies</a></li>
+                <li><a href="../index.html#resources" class="nav-link">Resources</a></li>
+            </ul>
+            <div class="hamburger">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </div>
+        </div>
+    </nav>
+
+    <main class="lesson-main">
+        <div class="lesson-container">
+            <div class="lesson-header">
+                <div class="lesson-breadcrumb">
+                    <a href="../index.html">Home</a> / 
+                    <a href="../index.html#examples">Examples</a> / 
+                    <span>Theme Initialization</span>
+                </div>
+                <h1>Professional Theme Initialization</h1>
+                <div class="lesson-meta">
+                    <span><i class="fas fa-clock"></i> Professional Examples</span>
+                    <span><i class="fas fa-star"></i> Advanced</span>
+                    <span><i class="fas fa-code"></i> Complete Setup</span>
+                </div>
+            </div>
+
+            <div class="lesson-content">
+                <section class="lesson-section">
+                    <h2>Complete Theme Setup & Initialization</h2>
+                    <p>This example demonstrates how to create a comprehensive theme initialization system with proper organization, custom post types, widgets, menus, and professional structure. Learn to build scalable and maintainable WordPress themes.</p>
+                    
+                    <div class="info-box">
+                        <h3><i class="fas fa-info-circle"></i> Key Features</h3>
+                        <ul>
+                            <li>Professional theme setup class structure</li>
+                            <li>Modular file organization and autoloading</li>
+                            <li>Custom post types and taxonomies</li>
+                            <li>Custom widgets and menus</li>
+                            <li>Theme customizer integration</li>
+                            <li>Asset management and optimization</li>
+                        </ul>
+                    </div>
+                </section>
+
+                <section class="lesson-section">
+                    <h2>1. Main Theme Setup Class</h2>
+                    <p>A comprehensive class that handles all theme initialization, including constants, dependencies, and core functionality.</p>
+                    
+                    <div class="code-example">
+                        <h3>Professional Theme Setup Class</h3>
+                        <pre><code class="language-php">
+class Professional_Theme_Setup {
+    
+    /**
+     * Theme version
+     */
+    const VERSION = '1.0.0';
+    
+    /**
+     * Theme directory path
+     */
+    const THEME_DIR = '';
+    
+    /**
+     * Theme directory URL
+     */
+    const THEME_URL = '';
+    
+    /**
+     * Constructor
+     */
+    public function __construct() {
+        $this->define_constants();
+        $this->load_dependencies();
+        $this->init_hooks();
+    }
+    
+    /**
+     * Define theme constants
+     */
+    private function define_constants() {
+        if (!defined('THEME_VERSION')) {
+            define('THEME_VERSION', self::VERSION);
+        }
+        
+        if (!defined('THEME_DIR')) {
+            define('THEME_DIR', get_template_directory());
+        }
+        
+        if (!defined('THEME_URL')) {
+            define('THEME_URL', get_template_directory_uri());
+        }
+        
+        if (!defined('THEME_ASSETS')) {
+            define('THEME_ASSETS', THEME_URL . '/assets');
+        }
+        
+        if (!defined('THEME_INC')) {
+            define('THEME_INC', THEME_DIR . '/includes');
+        }
+    }
+    
+    /**
+     * Load theme dependencies
+     */
+    private function load_dependencies() {
+        // Core theme files
+        $files = array(
+            'theme-setup.php',
+            'customizer.php',
+            'widgets.php',
+            'shortcodes.php',
+            'utilities.php',
+            'post-types.php',
+            'taxonomies.php',
+            'acf-integration.php'
+        );
+        
+        foreach ($files as $file) {
+            $file_path = THEME_INC . '/' . $file;
+            if (file_exists($file_path)) {
+                require_once $file_path;
+            }
+        }
+    }
+    
+    /**
+     * Initialize WordPress hooks
+     */
+    private function init_hooks() {
+        add_action('after_setup_theme', array($this, 'theme_setup'));
+        add_action('init', array($this, 'init'));
+        add_action('wp_enqueue_scripts', array($this, 'enqueue_scripts'));
+        add_action('admin_enqueue_scripts', array($this, 'admin_scripts'));
+        add_action('widgets_init', array($this, 'widgets_init'));
+        add_action('customize_register', array($this, 'customize_register'));
+    }
+    
+    /**
+     * Theme setup
+     */
+    public function theme_setup() {
+        // Add theme support
+        add_theme_support('post-thumbnails');
+        add_theme_support('title-tag');
+        add_theme_support('custom-logo');
+        add_theme_support('custom-background');
+        add_theme_support('custom-header');
+        add_theme_support('html5', array(
+            'search-form',
+            'comment-form',
+            'comment-list',
+            'gallery',
+            'caption',
+        ));
+        add_theme_support('post-formats', array(
+            'aside',
+            'image',
+            'video',
+            'quote',
+            'link',
+            'gallery',
+            'audio',
+        ));
+        add_theme_support('automatic-feed-links');
+        add_theme_support('responsive-embeds');
+        add_theme_support('editor-styles');
+        add_theme_support('wp-block-styles');
+        add_theme_support('align-wide');
+        
+        // Add editor style
+        add_editor_style('assets/css/editor-style.css');
+        
+        // Register navigation menus
+        register_nav_menus(array(
+            'primary' => __('Primary Menu', 'theme-textdomain'),
+            'footer' => __('Footer Menu', 'theme-textdomain'),
+            'mobile' => __('Mobile Menu', 'theme-textdomain'),
+        ));
+        
+        // Add image sizes
+        add_image_size('hero-large', 1920, 800, true);
+        add_image_size('hero-medium', 1200, 500, true);
+        add_image_size('blog-thumbnail', 400, 300, true);
+        add_image_size('team-member', 300, 400, true);
+        add_image_size('product-gallery', 600, 600, true);
+    }
+    
+    /**
+     * Initialize theme
+     */
+    public function init() {
+        // Load text domain
+        load_theme_textdomain('theme-textdomain', THEME_DIR . '/languages');
+        
+        // Register custom post types
+        $this->register_post_types();
+        
+        // Register taxonomies
+        $this->register_taxonomies();
+        
+        // Add theme capabilities
+        $this->add_theme_capabilities();
+        
+        // Initialize theme options
+        $this->init_theme_options();
+    }
+    
+    /**
+     * Enqueue frontend scripts and styles
+     */
+    public function enqueue_scripts() {
+        // Main stylesheet
+        wp_enqueue_style(
+            'theme-style',
+            get_stylesheet_uri(),
+            array(),
+            THEME_VERSION
+        );
+        
+        // Custom CSS
+        wp_enqueue_style(
+            'theme-custom',
+            THEME_ASSETS . '/css/custom.css',
+            array('theme-style'),
+            THEME_VERSION
+        );
+        
+        // Main JavaScript
+        wp_enqueue_script(
+            'theme-script',
+            THEME_ASSETS . '/js/main.js',
+            array('jquery'),
+            THEME_VERSION,
+            true
+        );
+        
+        // Conditional scripts
+        if (is_singular() && comments_open() && get_option('thread_comments')) {
+            wp_enqueue_script('comment-reply');
+        }
+        
+        if (is_page_template('page-contact.php')) {
+            wp_enqueue_script(
+                'contact-form',
+                THEME_ASSETS . '/js/contact-form.js',
+                array('jquery'),
+                THEME_VERSION,
+                true
+            );
+        }
+        
+        // Localize script
+        wp_localize_script('theme-script', 'theme_ajax', array(
+            'ajax_url' => admin_url('admin-ajax.php'),
+            'nonce' => wp_create_nonce('theme_nonce'),
+            'home_url' => home_url(),
+        ));
+    }
+    
+    /**
+     * Enqueue admin scripts
+     */
+    public function admin_scripts($hook) {
+        if ('post.php' === $hook || 'post-new.php' === $hook) {
+            wp_enqueue_script(
+                'theme-admin',
+                THEME_ASSETS . '/js/admin.js',
+                array('jquery'),
+                THEME_VERSION,
+                true
+            );
+        }
+    }
+    
+    /**
+     * Initialize widgets
+     */
+    public function widgets_init() {
+        // Register sidebars
+        register_sidebar(array(
+            'name' => __('Primary Sidebar', 'theme-textdomain'),
+            'id' => 'primary-sidebar',
+            'description' => __('Main sidebar area', 'theme-textdomain'),
+            'before_widget' => '<div id="%1$s" class="widget %2$s">',
+            'after_widget' => '</div>',
+            'before_title' => '<h3 class="widget-title">',
+            'after_title' => '</h3>',
+        ));
+        
+        register_sidebar(array(
+            'name' => __('Footer Widget Area', 'theme-textdomain'),
+            'id' => 'footer-widgets',
+            'description' => __('Footer widget area', 'theme-textdomain'),
+            'before_widget' => '<div id="%1$s" class="widget %2$s">',
+            'after_widget' => '</div>',
+            'before_title' => '<h4 class="widget-title">',
+            'after_title' => '</h4>',
+        ));
+        
+        // Register custom widgets
+        register_widget('Theme_Recent_Posts_Widget');
+        register_widget('Theme_Social_Media_Widget');
+        register_widget('Theme_Contact_Info_Widget');
+    }
+    
+    /**
+     * Customize register
+     */
+    public function customize_register($wp_customize) {
+        // Add customizer sections
+        $wp_customize->add_section('theme_options', array(
+            'title' => __('Theme Options', 'theme-textdomain'),
+            'priority' => 30,
+        ));
+        
+        // Logo settings
+        $wp_customize->add_setting('custom_logo', array(
+            'default' => '',
+            'sanitize_callback' => 'esc_url_raw',
+        ));
+        
+        $wp_customize->add_control(new WP_Customize_Image_Control($wp_customize, 'custom_logo', array(
+            'label' => __('Custom Logo', 'theme-textdomain'),
+            'section' => 'theme_options',
+            'settings' => 'custom_logo',
+        )));
+        
+        // Color settings
+        $wp_customize->add_setting('primary_color', array(
+            'default' => '#3b82f6',
+            'sanitize_callback' => 'sanitize_hex_color',
+        ));
+        
+        $wp_customize->add_control(new WP_Customize_Color_Control($wp_customize, 'primary_color', array(
+            'label' => __('Primary Color', 'theme-textdomain'),
+            'section' => 'theme_options',
+            'settings' => 'primary_color',
+        )));
+        
+        // Footer text
+        $wp_customize->add_setting('footer_text', array(
+            'default' => '',
+            'sanitize_callback' => 'sanitize_text_field',
+        ));
+        
+        $wp_customize->add_control('footer_text', array(
+            'label' => __('Footer Text', 'theme-textdomain'),
+            'section' => 'theme_options',
+            'type' => 'textarea',
+        ));
+    }
+    
+    /**
+     * Register custom post types
+     */
+    private function register_post_types() {
+        // Team Members
+        register_post_type('team_member', array(
+            'labels' => array(
+                'name' => __('Team Members', 'theme-textdomain'),
+                'singular_name' => __('Team Member', 'theme-textdomain'),
+            ),
+            'public' => true,
+            'has_archive' => true,
+            'supports' => array('title', 'editor', 'thumbnail', 'excerpt'),
+            'menu_icon' => 'dashicons-groups',
+            'rewrite' => array('slug' => 'team'),
+        ));
+        
+        // Projects
+        register_post_type('project', array(
+            'labels' => array(
+                'name' => __('Projects', 'theme-textdomain'),
+                'singular_name' => __('Project', 'theme-textdomain'),
+            ),
+            'public' => true,
+            'has_archive' => true,
+            'supports' => array('title', 'editor', 'thumbnail', 'excerpt'),
+            'menu_icon' => 'dashicons-portfolio',
+            'rewrite' => array('slug' => 'projects'),
+        ));
+        
+        // Testimonials
+        register_post_type('testimonial', array(
+            'labels' => array(
+                'name' => __('Testimonials', 'theme-textdomain'),
+                'singular_name' => __('Testimonial', 'theme-textdomain'),
+            ),
+            'public' => true,
+            'has_archive' => false,
+            'supports' => array('title', 'editor', 'thumbnail'),
+            'menu_icon' => 'dashicons-format-quote',
+        ));
+    }
+    
+    /**
+     * Register taxonomies
+     */
+    private function register_taxonomies() {
+        // Project Categories
+        register_taxonomy('project_category', 'project', array(
+            'labels' => array(
+                'name' => __('Project Categories', 'theme-textdomain'),
+                'singular_name' => __('Project Category', 'theme-textdomain'),
+            ),
+            'hierarchical' => true,
+            'show_ui' => true,
+            'show_admin_column' => true,
+            'query_var' => true,
+            'rewrite' => array('slug' => 'project-category'),
+        ));
+        
+        // Team Departments
+        register_taxonomy('department', 'team_member', array(
+            'labels' => array(
+                'name' => __('Departments', 'theme-textdomain'),
+                'singular_name' => __('Department', 'theme-textdomain'),
+            ),
+            'hierarchical' => true,
+            'show_ui' => true,
+            'show_admin_column' => true,
+            'query_var' => true,
+            'rewrite' => array('slug' => 'department'),
+        ));
+    }
+    
+    /**
+     * Add theme capabilities
+     */
+    private function add_theme_capabilities() {
+        // Add custom capabilities for team members
+        $role = get_role('administrator');
+        $capabilities = array(
+            'edit_team_member',
+            'read_team_member',
+            'delete_team_member',
+            'edit_team_members',
+            'edit_others_team_members',
+            'publish_team_members',
+            'read_private_team_members',
+            'delete_team_members',
+        );
+        
+        foreach ($capabilities as $cap) {
+            $role->add_cap($cap);
+        }
+    }
+    
+    /**
+     * Initialize theme options
+     */
+    private function init_theme_options() {
+        // Set default theme options
+        $default_options = array(
+            'primary_color' => '#3b82f6',
+            'secondary_color' => '#10b981',
+            'footer_text' => '© 2025 Your Company. All rights reserved.',
+            'social_facebook' => '',
+            'social_twitter' => '',
+            'social_linkedin' => '',
+            'social_instagram' => '',
+        );
+        
+        foreach ($default_options as $option => $value) {
+            if (get_option($option) === false) {
+                add_option($option, $value);
+            }
+        }
+    }
+}
+
+// Initialize the theme
+new Professional_Theme_Setup();</code></pre>
+                    </div>
+                </section>
+
+                <section class="lesson-section">
+                    <h2>2. Custom Widgets</h2>
+                    <p>Professional custom widgets that extend WordPress functionality with modern design and features.</p>
+                    
+                    <div class="code-example">
+                        <h3>Recent Posts Widget</h3>
+                        <pre><code class="language-php">
+class Theme_Recent_Posts_Widget extends WP_Widget {
+    
+    public function __construct() {
+        parent::__construct(
+            'theme_recent_posts',
+            __('Theme Recent Posts', 'theme-textdomain'),
+            array('description' => __('Display recent posts with thumbnails', 'theme-textdomain'))
+        );
+    }
+    
+    public function widget($args, $instance) {
+        $title = !empty($instance['title']) ? $instance['title'] : '';
+        $number = !empty($instance['number']) ? absint($instance['number']) : 5;
+        $show_thumbnail = !empty($instance['show_thumbnail']) ? (bool) $instance['show_thumbnail'] : false;
+        $show_date = !empty($instance['show_date']) ? (bool) $instance['show_date'] : false;
+        
+        echo $args['before_widget'];
+        
+        if (!empty($title)) {
+            echo $args['before_title'] . esc_html($title) . $args['after_title'];
+        }
+        
+        $recent_posts = new WP_Query(array(
+            'posts_per_page' => $number,
+            'post_status' => 'publish',
+            'ignore_sticky_posts' => true,
+        ));
+        
+        if ($recent_posts->have_posts()) {
+            echo '<ul class="recent-posts-widget">';
+            
+            while ($recent_posts->have_posts()) {
+                $recent_posts->the_post();
+                ?>
+                <li class="recent-post-item">
+                    <?php if ($show_thumbnail && has_post_thumbnail()): ?>
+                        <div class="post-thumbnail">
+                            <a href="<?php the_permalink(); ?>">
+                                <?php the_post_thumbnail('thumbnail'); ?>
+                            </a>
+                        </div>
+                    <?php endif; ?>
+                    
+                    <div class="post-content">
+                        <h4 class="post-title">
+                            <a href="<?php the_permalink(); ?>"><?php the_title(); ?></a>
+                        </h4>
+                        
+                        <?php if ($show_date): ?>
+                            <span class="post-date"><?php echo get_the_date(); ?></span>
+                        <?php endif; ?>
+                    </div>
+                </li>
+                <?php
+            }
+            
+            echo '</ul>';
+        }
+        
+        wp_reset_postdata();
+        
+        echo $args['after_widget'];
+    }
+    
+    public function form($instance) {
+        $title = !empty($instance['title']) ? $instance['title'] : '';
+        $number = !empty($instance['number']) ? absint($instance['number']) : 5;
+        $show_thumbnail = !empty($instance['show_thumbnail']) ? (bool) $instance['show_thumbnail'] : false;
+        $show_date = !empty($instance['show_date']) ? (bool) $instance['show_date'] : false;
+        ?>
+        
+        <p>
+            <label for="<?php echo $this->get_field_id('title'); ?>">
+                <?php _e('Title:', 'theme-textdomain'); ?>
+            </label>
+            <input class="widefat" 
+                   id="<?php echo $this->get_field_id('title'); ?>" 
+                   name="<?php echo $this->get_field_name('title'); ?>" 
+                   type="text" 
+                   value="<?php echo esc_attr($title); ?>">
+        </p>
+        
+        <p>
+            <label for="<?php echo $this->get_field_id('number'); ?>">
+                <?php _e('Number of posts to show:', 'theme-textdomain'); ?>
+            </label>
+            <input class="tiny-text" 
+                   id="<?php echo $this->get_field_id('number'); ?>" 
+                   name="<?php echo $this->get_field_name('number'); ?>" 
+                   type="number" 
+                   step="1" 
+                   min="1" 
+                   value="<?php echo $number; ?>" 
+                   size="3">
+        </p>
+        
+        <p>
+            <input class="checkbox" 
+                   type="checkbox" 
+                   <?php checked($show_thumbnail); ?> 
+                   id="<?php echo $this->get_field_id('show_thumbnail'); ?>" 
+                   name="<?php echo $this->get_field_name('show_thumbnail'); ?>">
+            <label for="<?php echo $this->get_field_id('show_thumbnail'); ?>">
+                <?php _e('Show post thumbnail?', 'theme-textdomain'); ?>
+            </label>
+        </p>
+        
+        <p>
+            <input class="checkbox" 
+                   type="checkbox" 
+                   <?php checked($show_date); ?> 
+                   id="<?php echo $this->get_field_id('show_date'); ?>" 
+                   name="<?php echo $this->get_field_name('show_date'); ?>">
+            <label for="<?php echo $this->get_field_id('show_date'); ?>">
+                <?php _e('Show post date?', 'theme-textdomain'); ?>
+            </label>
+        </p>
+        
+        <?php
+    }
+    
+    public function update($new_instance, $old_instance) {
+        $instance = array();
+        $instance['title'] = (!empty($new_instance['title'])) ? strip_tags($new_instance['title']) : '';
+        $instance['number'] = (!empty($new_instance['number'])) ? absint($new_instance['number']) : 5;
+        $instance['show_thumbnail'] = (!empty($new_instance['show_thumbnail'])) ? 1 : 0;
+        $instance['show_date'] = (!empty($new_instance['show_date'])) ? 1 : 0;
+        
+        return $instance;
+    }
+}</code></pre>
+                    </div>
+                </section>
+
+                <section class="lesson-section">
+                    <h2>3. Implementation Guide</h2>
+                    
+                    <div class="info-box">
+                        <h3><i class="fas fa-lightbulb"></i> Best Practices</h3>
+                        <ul>
+                            <li><strong>Modular Structure:</strong> Organize code into separate files for maintainability</li>
+                            <li><strong>Constants:</strong> Use constants for theme paths and URLs</li>
+                            <li><strong>Hooks:</strong> Properly hook into WordPress actions and filters</li>
+                            <li><strong>Security:</strong> Always sanitize and validate user inputs</li>
+                            <li><strong>Performance:</strong> Optimize asset loading and database queries</li>
+                        </ul>
+                    </div>
+
+                    <div class="code-example">
+                        <h3>How to Use This Theme Setup</h3>
+                        <pre><code class="language-php">
+// 1. Add the main theme setup file to your functions.php
+require_once get_template_directory() . '/includes/init.php';
+
+// 2. The theme will automatically initialize when WordPress loads
+
+// 3. Access theme options in your templates
+$primary_color = get_option('primary_color', '#3b82f6');
+$footer_text = get_option('footer_text', '');
+
+// 4. Use custom post types
+$team_members = get_posts(array(
+    'post_type' => 'team_member',
+    'posts_per_page' => -1,
+));
+
+// 5. Display custom widgets
+if (is_active_sidebar('primary-sidebar')) {
+    dynamic_sidebar('primary-sidebar');
+}
+
+// 6. Get customizer values
+$custom_logo = get_theme_mod('custom_logo');
+$primary_color = get_theme_mod('primary_color', '#3b82f6');</code></pre>
+                    </div>
+                </section>
+
+                <div class="lesson-navigation">
+                    <a href="acf-templates.html" class="nav-btn prev-btn">
+                        <i class="fas fa-arrow-left"></i>
+                        ACF Templates
+                    </a>
+                    <a href="facetwp-examples.html" class="nav-btn next-btn">
+                        FacetWP Examples
+                        <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+
+            <aside class="lesson-sidebar">
+                <div class="sidebar-section">
+                    <h3>Theme Components</h3>
+                    <ul class="sidebar-list">
+                        <li><i class="fas fa-cogs"></i> Main Setup Class</li>
+                        <li><i class="fas fa-widgets"></i> Custom Widgets</li>
+                        <li><i class="fas fa-posts"></i> Custom Post Types</li>
+                        <li><i class="fas fa-tags"></i> Taxonomies</li>
+                        <li><i class="fas fa-palette"></i> Customizer</li>
+                    </ul>
+                </div>
+
+                <div class="sidebar-section">
+                    <h3>File Structure</h3>
+                    <ul class="sidebar-list">
+                        <li>functions.php</li>
+                        <li>includes/init.php</li>
+                        <li>includes/widgets.php</li>
+                        <li>includes/post-types.php</li>
+                        <li>includes/customizer.php</li>
+                        <li>assets/css/</li>
+                        <li>assets/js/</li>
+                    </ul>
+                </div>
+
+                <div class="sidebar-section">
+                    <h3>Key Features</h3>
+                    <ul class="sidebar-list">
+                        <li>Modular Architecture</li>
+                        <li>Custom Post Types</li>
+                        <li>Custom Widgets</li>
+                        <li>Theme Customizer</li>
+                        <li>Asset Management</li>
+                        <li>Security Best Practices</li>
+                    </ul>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <script src="../assets/js/main.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+    <script src="../assets/js/lesson.js"></script>
+</body>
+</html>

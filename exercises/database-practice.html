@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Database Operations Practice - WP PHP Course</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/lesson.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <a href="../index.html" style="text-decoration: none; color: inherit;">
+                    <i class="fab fa-wordpress"></i>
+                    <span>WP PHP Course</span>
+                </a>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="../index.html" class="nav-link">Home</a></li>
+                <li><a href="../index.html#lessons" class="nav-link">Lessons</a></li>
+                <li><a href="../index.html#exercises" class="nav-link">Exercises</a></li>
+                <li><a href="../index.html#resources" class="nav-link">Resources</a></li>
+            </ul>
+            <div class="hamburger">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </div>
+        </div>
+    </nav>
+
+    <main class="lesson-main">
+        <div class="lesson-container">
+            <div class="lesson-header">
+                <div class="lesson-breadcrumb">
+                    <a href="../index.html">Home</a> / 
+                    <a href="../index.html#exercises">Exercises</a> / 
+                    <span>Database Operations Practice</span>
+                </div>
+                <h1>Database Operations Practice</h1>
+                <div class="lesson-meta">
+                    <span><i class="fas fa-clock"></i> 60 minutes</span>
+                    <span><i class="fas fa-star"></i> Advanced</span>
+                    <span><i class="fas fa-code"></i> 4 challenges</span>
+                </div>
+            </div>
+
+            <div class="lesson-content">
+                <section class="lesson-section">
+                    <h2>Practice WordPress Database Operations</h2>
+                    <p>Master WordPress database operations with WPDB class. Learn to safely query, insert, update, and delete data.</p>
+                    
+                    <div class="info-box">
+                        <h3><i class="fas fa-info-circle"></i> How to Practice</h3>
+                        <ul>
+                            <li>Use WPDB class for all database operations</li>
+                            <li>Always use prepared statements for security</li>
+                            <li>Handle errors appropriately</li>
+                            <li>Follow WordPress coding standards</li>
+                        </ul>
+                    </div>
+                </section>
+
+                <section class="lesson-section">
+                    <h2>Challenge 1: Basic Database Queries</h2>
+                    <div class="exercise-box">
+                        <h3>Query Posts and Users</h3>
+                        <p>Write functions to query posts and users from the WordPress database.</p>
+                        
+                        <div class="code-editor">
+                            <div class="editor-header">
+                                <span>Your Code</span>
+                                <button class="run-code-btn" data-challenge="1">Run Code</button>
+                            </div>
+                            <textarea class="code-textarea challenge-1">
+&lt;?php
+// Challenge 1: Basic database queries
+// Create functions to query posts and users
+
+function get_recent_posts($limit = 5) {
+    global $wpdb;
+    // Your code here
+}
+
+function get_users_by_role($role = 'administrator') {
+    global $wpdb;
+    // Your code here
+}
+
+// Test your functions
+echo "Recent Posts:\n";
+$posts = get_recent_posts(3);
+foreach ($posts as $post) {
+    echo "- " . $post->post_title . "\n";
+}
+
+echo "\nAdministrators:\n";
+$admins = get_users_by_role('administrator');
+foreach ($admins as $user) {
+    echo "- " . $user->display_name . "\n";
+}
+?&gt;</textarea>
+                            <div class="output-area">
+                                <h4>Output:</h4>
+                                <div class="output-content challenge-1-output">
+                                    Click "Run Code" to see the result
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="solution-toggle">
+                            <button class="show-solution-btn" data-challenge="1">Show Solution</button>
+                            <div class="solution challenge-1-solution" style="display: none;">
+                                <h4>Solution:</h4>
+                                <pre><code class="language-php">
+&lt;?php
+function get_recent_posts($limit = 5) {
+    global $wpdb;
+    return $wpdb->get_results(
+        $wpdb->prepare(
+            "SELECT * FROM {$wpdb->posts} WHERE post_status = 'publish' ORDER BY post_date DESC LIMIT %d",
+            $limit
+        )
+    );
+}
+
+function get_users_by_role($role = 'administrator') {
+    global $wpdb;
+    return $wpdb->get_results(
+        $wpdb->prepare(
+            "SELECT u.* FROM {$wpdb->users} u 
+             JOIN {$wpdb->usermeta} um ON u.ID = um.user_id 
+             WHERE um.meta_key = '{$wpdb->prefix}capabilities' 
+             AND um.meta_value LIKE %s",
+            '%' . $role . '%'
+        )
+    );
+}
+
+echo "Recent Posts:\n";
+$posts = get_recent_posts(3);
+foreach ($posts as $post) {
+    echo "- " . $post->post_title . "\n";
+}
+
+echo "\nAdministrators:\n";
+$admins = get_users_by_role('administrator');
+foreach ($admins as $user) {
+    echo "- " . $user->display_name . "\n";
+}
+?&gt;</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="lesson-section">
+                    <h2>Challenge 2: Data Insertion and Updates</h2>
+                    <div class="exercise-box">
+                        <h3>Create and Update Custom Data</h3>
+                        <p>Write functions to insert and update data in a custom table.</p>
+                        
+                        <div class="code-editor">
+                            <div class="editor-header">
+                                <span>Your Code</span>
+                                <button class="run-code-btn" data-challenge="2">Run Code</button>
+                            </div>
+                            <textarea class="code-textarea challenge-2">
+&lt;?php
+// Challenge 2: Data insertion and updates
+// Create functions to manage custom data
+
+function create_custom_table() {
+    global $wpdb;
+    // Your code here
+}
+
+function insert_custom_data($title, $content, $status = 'active') {
+    global $wpdb;
+    // Your code here
+}
+
+function update_custom_data($id, $title, $content) {
+    global $wpdb;
+    // Your code here
+}
+
+// Test your functions
+create_custom_table();
+
+$id1 = insert_custom_data('First Item', 'This is the first item content');
+echo "Inserted item with ID: " . $id1 . "\n";
+
+$id2 = insert_custom_data('Second Item', 'This is the second item content');
+echo "Inserted item with ID: " . $id2 . "\n";
+
+update_custom_data($id1, 'Updated First Item', 'This content has been updated');
+echo "Updated item with ID: " . $id1 . "\n";
+?&gt;</textarea>
+                            <div class="output-area">
+                                <h4>Output:</h4>
+                                <div class="output-content challenge-2-output">
+                                    Click "Run Code" to see the result
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="solution-toggle">
+                            <button class="show-solution-btn" data-challenge="2">Show Solution</button>
+                            <div class="solution challenge-2-solution" style="display: none;">
+                                <h4>Solution:</h4>
+                                <pre><code class="language-php">
+&lt;?php
+function create_custom_table() {
+    global $wpdb;
+    
+    $table_name = $wpdb->prefix . 'custom_data';
+    $charset_collate = $wpdb->get_charset_collate();
+    
+    $sql = "CREATE TABLE $table_name (
+        id mediumint(9) NOT NULL AUTO_INCREMENT,
+        title varchar(255) NOT NULL,
+        content text NOT NULL,
+        status varchar(50) DEFAULT 'active',
+        created_at datetime DEFAULT CURRENT_TIMESTAMP,
+        PRIMARY KEY (id)
+    ) $charset_collate;";
+    
+    require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
+    dbDelta($sql);
+}
+
+function insert_custom_data($title, $content, $status = 'active') {
+    global $wpdb;
+    
+    $table_name = $wpdb->prefix . 'custom_data';
+    
+    $result = $wpdb->insert(
+        $table_name,
+        array(
+            'title' => $title,
+            'content' => $content,
+            'status' => $status
+        ),
+        array('%s', '%s', '%s')
+    );
+    
+    return $result ? $wpdb->insert_id : false;
+}
+
+function update_custom_data($id, $title, $content) {
+    global $wpdb;
+    
+    $table_name = $wpdb->prefix . 'custom_data';
+    
+    $result = $wpdb->update(
+        $table_name,
+        array(
+            'title' => $title,
+            'content' => $content
+        ),
+        array('id' => $id),
+        array('%s', '%s'),
+        array('%d')
+    );
+    
+    return $result;
+}
+
+create_custom_table();
+
+$id1 = insert_custom_data('First Item', 'This is the first item content');
+echo "Inserted item with ID: " . $id1 . "\n";
+
+$id2 = insert_custom_data('Second Item', 'This is the second item content');
+echo "Inserted item with ID: " . $id2 . "\n";
+
+update_custom_data($id1, 'Updated First Item', 'This content has been updated');
+echo "Updated item with ID: " . $id1 . "\n";
+?&gt;</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="lesson-section">
+                    <h2>Challenge 3: Complex Queries with Joins</h2>
+                    <div class="exercise-box">
+                        <h3>Advanced Database Queries</h3>
+                        <p>Write complex queries using JOINs to get related data.</p>
+                        
+                        <div class="code-editor">
+                            <div class="editor-header">
+                                <span>Your Code</span>
+                                <button class="run-code-btn" data-challenge="3">Run Code</button>
+                            </div>
+                            <textarea class="code-textarea challenge-3">
+&lt;?php
+// Challenge 3: Complex queries with JOINs
+// Create functions for advanced database operations
+
+function get_posts_with_author_info() {
+    global $wpdb;
+    // Your code here - join posts with users
+}
+
+function get_posts_with_meta($meta_key) {
+    global $wpdb;
+    // Your code here - join posts with postmeta
+}
+
+function get_user_posts_count() {
+    global $wpdb;
+    // Your code here - count posts per user
+}
+
+// Test your functions
+echo "Posts with Author Info:\n";
+$posts_with_authors = get_posts_with_author_info();
+foreach ($posts_with_authors as $post) {
+    echo "- " . $post->post_title . " by " . $post->author_name . "\n";
+}
+
+echo "\nUser Post Counts:\n";
+$user_counts = get_user_posts_count();
+foreach ($user_counts as $user) {
+    echo "- " . $user->author_name . ": " . $user->post_count . " posts\n";
+}
+?&gt;</textarea>
+                            <div class="output-area">
+                                <h4>Output:</h4>
+                                <div class="output-content challenge-3-output">
+                                    Click "Run Code" to see the result
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="solution-toggle">
+                            <button class="show-solution-btn" data-challenge="3">Show Solution</button>
+                            <div class="solution challenge-3-solution" style="display: none;">
+                                <h4>Solution:</h4>
+                                <pre><code class="language-php">
+&lt;?php
+function get_posts_with_author_info() {
+    global $wpdb;
+    
+    $query = "
+        SELECT p.ID, p.post_title, p.post_date, u.display_name as author_name
+        FROM {$wpdb->posts} p
+        JOIN {$wpdb->users} u ON p.post_author = u.ID
+        WHERE p.post_status = 'publish'
+        ORDER BY p.post_date DESC
+        LIMIT 5
+    ";
+    
+    return $wpdb->get_results($query);
+}
+
+function get_posts_with_meta($meta_key) {
+    global $wpdb;
+    
+    $query = $wpdb->prepare("
+        SELECT p.ID, p.post_title, pm.meta_value
+        FROM {$wpdb->posts} p
+        JOIN {$wpdb->postmeta} pm ON p.ID = pm.post_id
+        WHERE p.post_status = 'publish'
+        AND pm.meta_key = %s
+        ORDER BY p.post_date DESC
+    ", $meta_key);
+    
+    return $wpdb->get_results($query);
+}
+
+function get_user_posts_count() {
+    global $wpdb;
+    
+    $query = "
+        SELECT u.display_name as author_name, COUNT(p.ID) as post_count
+        FROM {$wpdb->users} u
+        LEFT JOIN {$wpdb->posts} p ON u.ID = p.post_author AND p.post_status = 'publish'
+        GROUP BY u.ID, u.display_name
+        ORDER BY post_count DESC
+    ";
+    
+    return $wpdb->get_results($query);
+}
+
+echo "Posts with Author Info:\n";
+$posts_with_authors = get_posts_with_author_info();
+foreach ($posts_with_authors as $post) {
+    echo "- " . $post->post_title . " by " . $post->author_name . "\n";
+}
+
+echo "\nUser Post Counts:\n";
+$user_counts = get_user_posts_count();
+foreach ($user_counts as $user) {
+    echo "- " . $user->author_name . ": " . $user->post_count . " posts\n";
+}
+?&gt;</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="lesson-section">
+                    <h2>Challenge 4: Error Handling and Transactions</h2>
+                    <div class="exercise-box">
+                        <h3>Robust Database Operations</h3>
+                        <p>Implement error handling and transactions for reliable database operations.</p>
+                        
+                        <div class="code-editor">
+                            <div class="editor-header">
+                                <span>Your Code</span>
+                                <button class="run-code-btn" data-challenge="4">Run Code</button>
+                            </div>
+                            <textarea class="code-textarea challenge-4">
+&lt;?php
+// Challenge 4: Error handling and transactions
+// Create robust database operations with proper error handling
+
+function safe_insert_data($data_array) {
+    global $wpdb;
+    // Your code here - safe insertion with error handling
+}
+
+function batch_insert_with_transaction($items) {
+    global $wpdb;
+    // Your code here - batch insert with transaction
+}
+
+function get_data_with_error_handling($id) {
+    global $wpdb;
+    // Your code here - safe retrieval with error handling
+}
+
+// Test your functions
+$test_data = array(
+    array('title' => 'Item 1', 'content' => 'Content 1'),
+    array('title' => 'Item 2', 'content' => 'Content 2'),
+    array('title' => 'Item 3', 'content' => 'Content 3')
+);
+
+echo "Testing batch insert:\n";
+$result = batch_insert_with_transaction($test_data);
+if ($result) {
+    echo "Batch insert successful\n";
+} else {
+    echo "Batch insert failed\n";
+}
+
+echo "\nTesting safe retrieval:\n";
+$item = get_data_with_error_handling(1);
+if ($item) {
+    echo "Retrieved: " . $item->title . "\n";
+} else {
+    echo "Failed to retrieve item\n";
+}
+?&gt;</textarea>
+                            <div class="output-area">
+                                <h4>Output:</h4>
+                                <div class="output-content challenge-4-output">
+                                    Click "Run Code" to see the result
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="solution-toggle">
+                            <button class="show-solution-btn" data-challenge="4">Show Solution</button>
+                            <div class="solution challenge-4-solution" style="display: none;">
+                                <h4>Solution:</h4>
+                                <pre><code class="language-php">
+&lt;?php
+function safe_insert_data($data_array) {
+    global $wpdb;
+    
+    $table_name = $wpdb->prefix . 'custom_data';
+    
+    $result = $wpdb->insert(
+        $table_name,
+        $data_array,
+        array('%s', '%s')
+    );
+    
+    if ($result === false) {
+        error_log('Database insert failed: ' . $wpdb->last_error);
+        return false;
+    }
+    
+    return $wpdb->insert_id;
+}
+
+function batch_insert_with_transaction($items) {
+    global $wpdb;
+    
+    $table_name = $wpdb->prefix . 'custom_data';
+    
+    // Start transaction
+    $wpdb->query('START TRANSACTION');
+    
+    try {
+        foreach ($items as $item) {
+            $result = $wpdb->insert(
+                $table_name,
+                array(
+                    'title' => $item['title'],
+                    'content' => $item['content']
+                ),
+                array('%s', '%s')
+            );
+            
+            if ($result === false) {
+                throw new Exception('Insert failed: ' . $wpdb->last_error);
+            }
+        }
+        
+        // Commit transaction
+        $wpdb->query('COMMIT');
+        return true;
+        
+    } catch (Exception $e) {
+        // Rollback transaction
+        $wpdb->query('ROLLBACK');
+        error_log('Transaction failed: ' . $e->getMessage());
+        return false;
+    }
+}
+
+function get_data_with_error_handling($id) {
+    global $wpdb;
+    
+    $table_name = $wpdb->prefix . 'custom_data';
+    
+    $result = $wpdb->get_row(
+        $wpdb->prepare("SELECT * FROM $table_name WHERE id = %d", $id)
+    );
+    
+    if ($wpdb->last_error) {
+        error_log('Database query error: ' . $wpdb->last_error);
+        return false;
+    }
+    
+    return $result;
+}
+
+$test_data = array(
+    array('title' => 'Item 1', 'content' => 'Content 1'),
+    array('title' => 'Item 2', 'content' => 'Content 2'),
+    array('title' => 'Item 3', 'content' => 'Content 3')
+);
+
+echo "Testing batch insert:\n";
+$result = batch_insert_with_transaction($test_data);
+if ($result) {
+    echo "Batch insert successful\n";
+} else {
+    echo "Batch insert failed\n";
+}
+
+echo "\nTesting safe retrieval:\n";
+$item = get_data_with_error_handling(1);
+if ($item) {
+    echo "Retrieved: " . $item->title . "\n";
+} else {
+    echo "Failed to retrieve item\n";
+}
+?&gt;</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="lesson-section">
+                    <h2>Progress Summary</h2>
+                    <div class="progress-summary">
+                        <div class="progress-item">
+                            <span class="progress-label">Challenges Completed:</span>
+                            <span class="progress-value" id="completed-count">0/4</span>
+                        </div>
+                        <div class="progress-item">
+                            <span class="progress-label">Success Rate:</span>
+                            <span class="progress-value" id="success-rate">0%</span>
+                        </div>
+                    </div>
+                    
+                    <div class="completion-message" id="completion-message" style="display: none;">
+                        <h3><i class="fas fa-trophy"></i> Congratulations!</h3>
+                        <p>You've mastered WordPress database operations! You can now safely work with WordPress data.</p>
+                        <a href="../index.html#lessons" class="btn btn-primary">Continue Learning</a>
+                    </div>
+                </section>
+
+                <div class="lesson-navigation">
+                    <a href="hooks-practice.html" class="nav-btn prev-btn">
+                        <i class="fas fa-arrow-left"></i>
+                        Previous Exercise
+                    </a>
+                    <a href="../index.html" class="nav-btn next-btn">
+                        Back to Course
+                        <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+
+            <aside class="lesson-sidebar">
+                <div class="sidebar-section">
+                    <h3>Exercise Progress</h3>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="exercise-progress" style="width: 0%;"></div>
+                    </div>
+                    <p id="progress-text">0% Complete</p>
+                </div>
+
+                <div class="sidebar-section">
+                    <h3>Challenge List</h3>
+                    <ul class="challenge-list">
+                        <li class="challenge-item" data-challenge="1">
+                            <i class="fas fa-circle"></i>
+                            <span>Basic Database Queries</span>
+                        </li>
+                        <li class="challenge-item" data-challenge="2">
+                            <i class="fas fa-circle"></i>
+                            <span>Data Insertion and Updates</span>
+                        </li>
+                        <li class="challenge-item" data-challenge="3">
+                            <i class="fas fa-circle"></i>
+                            <span>Complex Queries with Joins</span>
+                        </li>
+                        <li class="challenge-item" data-challenge="4">
+                            <i class="fas fa-circle"></i>
+                            <span>Error Handling and Transactions</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="sidebar-section">
+                    <h3>Tips</h3>
+                    <ul class="tips-list">
+                        <li>Always use prepared statements</li>
+                        <li>Check for errors after queries</li>
+                        <li>Use transactions for batch operations</li>
+                        <li>Sanitize and validate all input data</li>
+                        <li>Use appropriate data types in queries</li>
+                    </ul>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <script src="../assets/js/main.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+    <script src="../assets/js/lesson.js"></script>
+    <script src="../assets/js/exercise.js"></script>
+</body>
+</html>

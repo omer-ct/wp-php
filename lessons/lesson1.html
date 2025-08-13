@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lesson 1: WordPress Basics & PHP Fundamentals - WP PHP Course</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/lesson.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <a href="../index.html" style="text-decoration: none; color: inherit;">
+                    <i class="fab fa-wordpress"></i>
+                    <span>WP PHP Course</span>
+                </a>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="../index.html" class="nav-link">Home</a></li>
+                <li><a href="../index.html#lessons" class="nav-link">Lessons</a></li>
+                <li><a href="../index.html#exercises" class="nav-link">Exercises</a></li>
+                <li><a href="../index.html#resources" class="nav-link">Resources</a></li>
+            </ul>
+            <div class="hamburger">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </div>
+        </div>
+    </nav>
+
+    <main class="lesson-main">
+        <div class="lesson-container">
+            <div class="lesson-header">
+                <div class="lesson-breadcrumb">
+                    <a href="../index.html">Home</a> / 
+                    <a href="../index.html#lessons">Lessons</a> / 
+                    <span>Lesson 1</span>
+                </div>
+                <h1>WordPress Basics & PHP Fundamentals</h1>
+                <div class="lesson-meta">
+                    <span><i class="fas fa-clock"></i> 45 minutes</span>
+                    <span><i class="fas fa-star"></i> Beginner</span>
+                    <span><i class="fas fa-book"></i> 3 sections</span>
+                </div>
+            </div>
+
+            <div class="lesson-content">
+                <section class="lesson-section">
+                    <h2>Introduction to WordPress Architecture</h2>
+                    <p>WordPress is built on a modular architecture that separates content, presentation, and functionality. Understanding this structure is crucial for effective PHP development in WordPress.</p>
+                    
+                    <div class="info-box">
+                        <h3><i class="fas fa-info-circle"></i> Key Concepts</h3>
+                        <ul>
+                            <li><strong>Themes:</strong> Control the visual presentation of your site</li>
+                            <li><strong>Plugins:</strong> Add functionality without modifying core files</li>
+                            <li><strong>Core:</strong> The main WordPress application files</li>
+                            <li><strong>Database:</strong> Stores all content and settings</li>
+                        </ul>
+                    </div>
+
+                    <div class="code-example">
+                        <h3>WordPress File Structure</h3>
+                        <pre><code class="language-plaintext">
+wordpress/
+├── wp-admin/          # Admin interface
+├── wp-content/        # Themes, plugins, uploads
+│   ├── themes/        # Your themes
+│   ├── plugins/       # Your plugins
+│   └── uploads/       # Media files
+├── wp-includes/       # Core WordPress files
+├── wp-config.php      # Configuration file
+└── index.php          # Main entry point
+                        </code></pre>
+                    </div>
+                </section>
+
+                <section class="lesson-section">
+                    <h2>PHP Fundamentals for WordPress</h2>
+                    <p>PHP is the server-side language that powers WordPress. Let's cover the essential PHP concepts you'll need for WordPress development.</p>
+
+                    <h3>Variables and Data Types</h3>
+                    <div class="code-example">
+                        <pre><code class="language-php">
+&lt;?php
+// String variables
+$site_title = "My WordPress Site";
+$admin_email = 'admin@example.com';
+
+// Numeric variables
+$post_count = 42;
+$version = 6.0;
+
+// Boolean variables
+$is_active = true;
+$debug_mode = false;
+
+// Arrays
+$categories = array('Technology', 'Design', 'Business');
+$settings = [
+    'theme' => 'twentytwentyfour',
+    'posts_per_page' => 10,
+    'comments_enabled' => true
+];
+
+// WordPress-specific variables
+$wp_version = get_bloginfo('version');
+$site_url = get_site_url();
+?&gt;</code></pre>
+                    </div>
+
+                    <h3>Functions and WordPress Hooks</h3>
+                    <div class="code-example">
+                        <pre><code class="language-php">
+&lt;?php
+// Basic PHP function
+function greet_user($name) {
+    return "Hello, " . $name . "!";
+}
+
+// WordPress function example
+function my_custom_function() {
+    echo "This runs when WordPress loads";
+}
+
+// WordPress hook - this is how you integrate with WordPress
+add_action('init', 'my_custom_function');
+
+// Function with parameters
+function display_post_count($post_type = 'post') {
+    $count = wp_count_posts($post_type);
+    return $count->publish;
+}
+
+// Using the function
+$total_posts = display_post_count();
+echo "Total posts: " . $total_posts;
+?&gt;</code></pre>
+                    </div>
+                </section>
+
+                <section class="lesson-section">
+                    <h2>WordPress-Specific PHP Functions</h2>
+                    <p>WordPress provides hundreds of built-in functions that make development easier and more secure.</p>
+
+                    <h3>Content Functions</h3>
+                    <div class="code-example">
+                        <pre><code class="language-php">
+&lt;?php
+// Get site information
+$site_title = get_bloginfo('name');
+$site_description = get_bloginfo('description');
+$site_url = get_bloginfo('url');
+
+// Get post information
+$post_title = get_the_title();
+$post_content = get_the_content();
+$post_excerpt = get_the_excerpt();
+$post_date = get_the_date();
+
+// Get user information
+$current_user = wp_get_current_user();
+$user_name = $current_user->display_name;
+$user_email = $current_user->user_email;
+
+// Check if user is logged in
+if (is_user_logged_in()) {
+    echo "Welcome back, " . $user_name;
+} else {
+    echo "Please log in";
+}
+
+// Get theme directory
+$theme_url = get_template_directory_uri();
+$theme_path = get_template_directory();
+?&gt;</code></pre>
+                    </div>
+
+                    <h3>Database Functions</h3>
+                    <div class="code-example">
+                        <pre><code class="language-php">
+&lt;?php
+// Get posts
+$posts = get_posts([
+    'numberposts' => 5,
+    'post_type' => 'post',
+    'post_status' => 'publish'
+]);
+
+// Get pages
+$pages = get_pages([
+    'sort_column' => 'menu_order',
+    'sort_order' => 'ASC'
+]);
+
+// Get categories
+$categories = get_categories([
+    'orderby' => 'name',
+    'order' => 'ASC',
+    'hide_empty' => false
+]);
+
+// Get tags
+$tags = get_tags([
+    'orderby' => 'count',
+    'order' => 'DESC',
+    'number' => 10
+]);
+
+// Loop through posts
+foreach ($posts as $post) {
+    echo "&lt;h2&gt;" . $post->post_title . "&lt;/h2&gt;";
+    echo "&lt;p&gt;" . wp_trim_words($post->post_content, 20) . "&lt;/p&gt;";
+}
+?&gt;</code></pre>
+                    </div>
+                </section>
+
+                <section class="lesson-section">
+                    <h2>Interactive Exercise</h2>
+                    <div class="exercise-box">
+                        <h3>Practice: Create a Simple WordPress Function</h3>
+                        <p>Try creating a function that displays the current date and time in a WordPress-friendly format.</p>
+                        
+                        <div class="code-editor">
+                            <div class="editor-header">
+                                <span>Your Code</span>
+                                <button class="run-code-btn">Run Code</button>
+                            </div>
+                            <textarea id="code-editor" class="code-textarea">
+&lt;?php
+// Write your function here
+function display_current_time() {
+    // Your code here
+}
+
+// Test your function
+display_current_time();
+?&gt;</textarea>
+                            <div class="output-area">
+                                <h4>Output:</h4>
+                                <div id="code-output" class="output-content">
+                                    Click "Run Code" to see the result
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="solution-toggle">
+                            <button class="show-solution-btn">Show Solution</button>
+                            <div class="solution" style="display: none;">
+                                <h4>Solution:</h4>
+                                <pre><code class="language-php">
+&lt;?php
+function display_current_time() {
+    $current_time = current_time('Y-m-d H:i:s');
+    echo "Current time: " . $current_time;
+}
+
+display_current_time();
+?&gt;</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="lesson-section">
+                    <h2>Key Takeaways</h2>
+                    <div class="takeaways">
+                        <div class="takeaway-item">
+                            <i class="fas fa-check-circle"></i>
+                            <div>
+                                <h4>WordPress Architecture</h4>
+                                <p>Understand the separation between themes, plugins, and core files.</p>
+                            </div>
+                        </div>
+                        <div class="takeaway-item">
+                            <i class="fas fa-check-circle"></i>
+                            <div>
+                                <h4>PHP Basics</h4>
+                                <p>Master variables, functions, and data types for WordPress development.</p>
+                            </div>
+                        </div>
+                        <div class="takeaway-item">
+                            <i class="fas fa-check-circle"></i>
+                            <div>
+                                <h4>WordPress Functions</h4>
+                                <p>Learn to use WordPress-specific functions for content and user management.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <div class="lesson-navigation">
+                    <a href="../index.html" class="nav-btn prev-btn">
+                        <i class="fas fa-arrow-left"></i>
+                        Back to Course
+                    </a>
+                    <a href="lesson2.html" class="nav-btn next-btn">
+                        Next Lesson
+                        <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+
+            <aside class="lesson-sidebar">
+                <div class="sidebar-section">
+                    <h3>Lesson Progress</h3>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 100%;"></div>
+                    </div>
+                    <p>Complete</p>
+                </div>
+
+                <div class="sidebar-section">
+                    <h3>Quick Navigation</h3>
+                    <ul class="sidebar-nav">
+                        <li><a href="#introduction">Introduction</a></li>
+                        <li><a href="#php-fundamentals">PHP Fundamentals</a></li>
+                        <li><a href="#wordpress-functions">WordPress Functions</a></li>
+                        <li><a href="#exercise">Interactive Exercise</a></li>
+                    </ul>
+                </div>
+
+                <div class="sidebar-section">
+                    <h3>Resources</h3>
+                    <ul class="resource-links">
+                        <li><a href="https://developer.wordpress.org/reference/" target="_blank">
+                            <i class="fas fa-external-link-alt"></i>
+                            WordPress Function Reference
+                        </a></li>
+                        <li><a href="https://www.php.net/manual/en/" target="_blank">
+                            <i class="fas fa-external-link-alt"></i>
+                            PHP Documentation
+                        </a></li>
+                        <li><a href="https://developer.wordpress.org/themes/" target="_blank">
+                            <i class="fas fa-external-link-alt"></i>
+                            Theme Development
+                        </a></li>
+                    </ul>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <script src="../assets/js/main.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+    <script src="../assets/js/lesson.js"></script>
+</body>
+</html>

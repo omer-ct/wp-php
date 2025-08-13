@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lesson 5: WordPress REST API - WP PHP Course</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/lesson.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <a href="../index.html" style="text-decoration: none; color: inherit;">
+                    <i class="fab fa-wordpress"></i>
+                    <span>WP PHP Course</span>
+                </a>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="../index.html" class="nav-link">Home</a></li>
+                <li><a href="../index.html#lessons" class="nav-link">Lessons</a></li>
+                <li><a href="../index.html#exercises" class="nav-link">Exercises</a></li>
+                <li><a href="../index.html#resources" class="nav-link">Resources</a></li>
+            </ul>
+            <div class="hamburger">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </div>
+        </div>
+    </nav>
+
+    <main class="lesson-main">
+        <div class="lesson-container">
+            <div class="lesson-header">
+                <div class="lesson-breadcrumb">
+                    <a href="../index.html">Home</a> / 
+                    <a href="../index.html#lessons">Lessons</a> / 
+                    <span>Lesson 5</span>
+                </div>
+                <h1>WordPress REST API</h1>
+                <div class="lesson-meta">
+                    <span><i class="fas fa-clock"></i> 80 minutes</span>
+                    <span><i class="fas fa-star"></i> Advanced</span>
+                    <span><i class="fas fa-book"></i> 4 sections</span>
+                </div>
+            </div>
+
+            <div class="lesson-content">
+                <section class="lesson-section">
+                    <h2>Understanding WordPress REST API</h2>
+                    <p>The WordPress REST API allows you to interact with WordPress data using HTTP requests. It provides a standardized way to access and manipulate WordPress content from external applications.</p>
+                    
+                    <div class="info-box">
+                        <h3><i class="fas fa-info-circle"></i> Key Concepts</h3>
+                        <ul>
+                            <li><strong>RESTful Design:</strong> Stateless, resource-based API architecture</li>
+                            <li><strong>Endpoints:</strong> URLs that represent different resources</li>
+                            <li><strong>Authentication:</strong> Secure access to protected endpoints</li>
+                            <li><strong>JSON Response:</strong> Data returned in JSON format</li>
+                        </ul>
+                    </div>
+
+                    <div class="code-example">
+                        <h3>Basic REST API Usage</h3>
+                        <pre><code class="language-php">
+&lt;?php
+// WordPress REST API base URL
+$api_url = get_rest_url();
+
+// Get posts via REST API
+$posts_response = wp_remote_get($api_url . 'wp/v2/posts');
+
+if (!is_wp_error($posts_response)) {
+    $posts = json_decode(wp_remote_retrieve_body($posts_response), true);
+    echo "Found " . count($posts) . " posts\n";
+}
+
+// Get a specific post
+$post_response = wp_remote_get($api_url . 'wp/v2/posts/1');
+if (!is_wp_error($post_response)) {
+    $post = json_decode(wp_remote_retrieve_body($post_response), true);
+    echo "Post title: " . $post['title']['rendered'] . "\n";
+}
+?&gt;</code></pre>
+                    </div>
+                </section>
+
+                <section class="lesson-section">
+                    <h2>Creating Custom REST API Endpoints</h2>
+                    <p>You can create custom endpoints to expose your own data or functionality through the REST API.</p>
+
+                    <h3>Basic Custom Endpoint</h3>
+                    <div class="code-example">
+                        <pre><code class="language-php">
+&lt;?php
+// Register custom REST API endpoint
+add_action('rest_api_init', 'register_custom_endpoints');
+
+function register_custom_endpoints() {
+    // Simple endpoint
+    register_rest_route('my-plugin/v1', '/hello', array(
+        'methods' => 'GET',
+        'callback' => 'hello_endpoint_callback',
+        'permission_callback' => '__return_true'
+    ));
+    
+    // Endpoint with parameters
+    register_rest_route('my-plugin/v1', '/posts/(?P&lt;id&gt;\d+)', array(
+        'methods' => 'GET',
+        'callback' => 'get_post_endpoint_callback',
+        'permission_callback' => '__return_true',
+        'args' => array(
+            'id' => array(
+                'validate_callback' => function($param, $request, $key) {
+                    return is_numeric($param);
+                }
+            ),
+        ),
+    ));
+}
+
+function hello_endpoint_callback($request) {
+    return array(
+        'message' => 'Hello from WordPress REST API!',
+        'timestamp' => current_time('mysql'),
+        'site_name' => get_bloginfo('name')
+    );
+}
+
+function get_post_endpoint_callback($request) {
+    $post_id = $request['id'];
+    $post = get_post($post_id);
+    
+    if (!$post) {
+        return new WP_Error('post_not_found', 'Post not found', array('status' => 404));
+    }
+    
+    return array(
+        'id' => $post->ID,
+        'title' => $post->post_title,
+        'content' => $post->post_content,
+        'date' => $post->post_date,
+        'author' => get_the_author_meta('display_name', $post->post_author)
+    );
+}
+?&gt;</code></pre>
+                    </div>
+
+                    <h3>Advanced Custom Endpoint</h3>
+                    <div class="code-example">
+                        <pre><code class="language-php">
+&lt;?php
+add_action('rest_api_init', 'register_advanced_endpoints');
+
+function register_advanced_endpoints() {
+    // POST endpoint for creating data
+    register_rest_route('my-plugin/v1', '/data', array(
+        'methods' => 'POST',
+        'callback' => 'create_data_endpoint_callback',
+        'permission_callback' => 'check_user_permission',
+        'args' => array(
+            'title' => array(
+                'required' => true,
+                'sanitize_callback' => 'sanitize_text_field',
+            ),
+            'content' => array(
+                'required' => true,
+                'sanitize_callback' => 'sanitize_textarea_field',
+            ),
+        ),
+    ));
+    
+    // PUT endpoint for updating data
+    register_rest_route('my-plugin/v1', '/data/(?P&lt;id&gt;\d+)', array(
+        'methods' => 'PUT',
+        'callback' => 'update_data_endpoint_callback',
+        'permission_callback' => 'check_user_permission',
+    ));
+    
+    // DELETE endpoint for removing data
+    register_rest_route('my-plugin/v1', '/data/(?P&lt;id&gt;\d+)', array(
+        'methods' => 'DELETE',
+        'callback' => 'delete_data_endpoint_callback',
+        'permission_callback' => 'check_user_permission',
+    ));
+}
+
+function check_user_permission() {
+    return current_user_can('edit_posts');
+}
+
+function create_data_endpoint_callback($request) {
+    $title = $request['title'];
+    $content = $request['content'];
+    
+    $post_data = array(
+        'post_title' => $title,
+        'post_content' => $content,
+        'post_status' => 'publish',
+        'post_type' => 'post'
+    );
+    
+    $post_id = wp_insert_post($post_data);
+    
+    if (is_wp_error($post_id)) {
+        return new WP_Error('creation_failed', 'Failed to create post', array('status' => 500));
+    }
+    
+    return array(
+        'id' => $post_id,
+        'message' => 'Post created successfully',
+        'title' => $title
+    );
+}
+
+function update_data_endpoint_callback($request) {
+    $post_id = $request['id'];
+    $post = get_post($post_id);
+    
+    if (!$post) {
+        return new WP_Error('post_not_found', 'Post not found', array('status' => 404));
+    }
+    
+    $post_data = array(
+        'ID' => $post_id,
+        'post_title' => $request['title'] ?? $post->post_title,
+        'post_content' => $request['content'] ?? $post->post_content
+    );
+    
+    $updated_id = wp_update_post($post_data);
+    
+    if (is_wp_error($updated_id)) {
+        return new WP_Error('update_failed', 'Failed to update post', array('status' => 500));
+    }
+    
+    return array(
+        'id' => $updated_id,
+        'message' => 'Post updated successfully'
+    );
+}
+
+function delete_data_endpoint_callback($request) {
+    $post_id = $request['id'];
+    $post = get_post($post_id);
+    
+    if (!$post) {
+        return new WP_Error('post_not_found', 'Post not found', array('status' => 404));
+    }
+    
+    $deleted = wp_delete_post($post_id, true);
+    
+    if (!$deleted) {
+        return new WP_Error('delete_failed', 'Failed to delete post', array('status' => 500));
+    }
+    
+    return array(
+        'message' => 'Post deleted successfully',
+        'id' => $post_id
+    );
+}
+?&gt;</code></pre>
+                    </div>
+                </section>
+
+                <section class="lesson-section">
+                    <h2>Authentication and Security</h2>
+                    <p>Securing your REST API endpoints is crucial for protecting your WordPress site and data.</p>
+
+                    <h3>Authentication Methods</h3>
+                    <div class="code-example">
+                        <pre><code class="language-php">
+&lt;?php
+// Nonce-based authentication
+function check_nonce_permission($request) {
+    $nonce = $request->get_header('X-WP-Nonce');
+    return wp_verify_nonce($nonce, 'wp_rest');
+}
+
+// Application Passwords (WordPress 5.6+)
+function check_app_password_permission($request) {
+    return is_user_logged_in();
+}
+
+// Custom authentication
+function check_custom_permission($request) {
+    $api_key = $request->get_header('X-API-Key');
+    $valid_key = get_option('my_plugin_api_key');
+    
+    return $api_key === $valid_key;
+}
+
+// Role-based permissions
+function check_admin_permission($request) {
+    return current_user_can('manage_options');
+}
+
+function check_editor_permission($request) {
+    return current_user_can('edit_posts');
+}
+
+// Register endpoint with authentication
+add_action('rest_api_init', 'register_secure_endpoints');
+
+function register_secure_endpoints() {
+    register_rest_route('my-plugin/v1', '/secure-data', array(
+        'methods' => 'GET',
+        'callback' => 'secure_data_callback',
+        'permission_callback' => 'check_custom_permission'
+    ));
+    
+    register_rest_route('my-plugin/v1', '/admin-data', array(
+        'methods' => 'GET',
+        'callback' => 'admin_data_callback',
+        'permission_callback' => 'check_admin_permission'
+    ));
+}
+
+function secure_data_callback($request) {
+    return array(
+        'message' => 'This is secure data',
+        'timestamp' => current_time('mysql'),
+        'user_id' => get_current_user_id()
+    );
+}
+
+function admin_data_callback($request) {
+    return array(
+        'message' => 'Admin only data',
+        'site_stats' => array(
+            'posts' => wp_count_posts()->publish,
+            'pages' => wp_count_posts('page')->publish,
+            'users' => count_users()['total_users']
+        )
+    );
+}
+?&gt;</code></pre>
+                    </div>
+                </section>
+
+                <section class="lesson-section">
+                    <h2>Consuming REST API</h2>
+                    <p>Learn how to consume WordPress REST API from external applications or JavaScript.</p>
+
+                    <h3>JavaScript Consumption</h3>
+                    <div class="code-example">
+                        <pre><code class="language-javascript">
+// Fetch posts from WordPress REST API
+async function fetchPosts() {
+    try {
+        const response = await fetch('/wp-json/wp/v2/posts');
+        const posts = await response.json();
+        
+        posts.forEach(post => {
+            console.log('Post:', post.title.rendered);
+        });
+    } catch (error) {
+        console.error('Error fetching posts:', error);
+    }
+}
+
+// Create a new post
+async function createPost(title, content) {
+    try {
+        const response = await fetch('/wp-json/wp/v2/posts', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-WP-Nonce': wpApiSettings.nonce
+            },
+            body: JSON.stringify({
+                title: title,
+                content: content,
+                status: 'publish'
+            })
+        });
+        
+        const post = await response.json();
+        console.log('Created post:', post);
+    } catch (error) {
+        console.error('Error creating post:', error);
+    }
+}
+
+// Update a post
+async function updatePost(postId, title, content) {
+    try {
+        const response = await fetch(`/wp-json/wp/v2/posts/${postId}`, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-WP-Nonce': wpApiSettings.nonce
+            },
+            body: JSON.stringify({
+                title: title,
+                content: content
+            })
+        });
+        
+        const post = await response.json();
+        console.log('Updated post:', post);
+    } catch (error) {
+        console.error('Error updating post:', error);
+    }
+}
+
+// Delete a post
+async function deletePost(postId) {
+    try {
+        const response = await fetch(`/wp-json/wp/v2/posts/${postId}`, {
+            method: 'DELETE',
+            headers: {
+                'X-WP-Nonce': wpApiSettings.nonce
+            }
+        });
+        
+        if (response.ok) {
+            console.log('Post deleted successfully');
+        }
+    } catch (error) {
+        console.error('Error deleting post:', error);
+    }
+}
+</code></pre>
+                    </div>
+
+                    <h3>PHP Consumption</h3>
+                    <div class="code-example">
+                        <pre><code class="language-php">
+&lt;?php
+// Consume external REST API
+function fetch_external_data($url) {
+    $response = wp_remote_get($url);
+    
+    if (is_wp_error($response)) {
+        return false;
+    }
+    
+    $body = wp_remote_retrieve_body($response);
+    return json_decode($body, true);
+}
+
+// POST data to external API
+function post_to_external_api($url, $data) {
+    $response = wp_remote_post($url, array(
+        'headers' => array(
+            'Content-Type' => 'application/json',
+        ),
+        'body' => json_encode($data),
+        'timeout' => 30
+    ));
+    
+    if (is_wp_error($response)) {
+        return false;
+    }
+    
+    $body = wp_remote_retrieve_body($response);
+    return json_decode($body, true);
+}
+
+// Example usage
+$external_data = fetch_external_data('https://api.example.com/data');
+if ($external_data) {
+    echo "External data: " . print_r($external_data, true);
+}
+
+$post_data = array(
+    'title' => 'Test Post',
+    'content' => 'This is a test post'
+);
+
+$result = post_to_external_api('https://api.example.com/posts', $post_data);
+if ($result) {
+    echo "Posted successfully: " . print_r($result, true);
+}
+?&gt;</code></pre>
+                    </div>
+                </section>
+
+                <section class="lesson-section">
+                    <h2>Interactive Exercise</h2>
+                    <div class="exercise-box">
+                        <h3>Practice: Create REST API Endpoints</h3>
+                        <p>Create custom REST API endpoints for a simple contact form system.</p>
+                        
+                        <div class="code-editor">
+                            <div class="editor-header">
+                                <span>Your Code</span>
+                                <button class="run-code-btn">Run Code</button>
+                            </div>
+                            <textarea id="code-editor" class="code-textarea">
+&lt;?php
+// Create REST API endpoints for contact form
+add_action('rest_api_init', 'register_contact_endpoints');
+
+function register_contact_endpoints() {
+    // Your code here
+}
+
+// Callback function for submitting contact form
+function submit_contact_callback($request) {
+    // Your code here
+}
+
+// Callback function for getting contact submissions
+function get_contacts_callback($request) {
+    // Your code here
+}
+
+// Permission callback
+function check_contact_permission($request) {
+    // Your code here
+}
+
+echo "Contact form REST API endpoints registered!\n";
+?&gt;</textarea>
+                            <div class="output-area">
+                                <h4>Output:</h4>
+                                <div id="code-output" class="output-content">
+                                    Click "Run Code" to see the result
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="solution-toggle">
+                            <button class="show-solution-btn">Show Solution</button>
+                            <div class="solution" style="display: none;">
+                                <h4>Solution:</h4>
+                                <pre><code class="language-php">
+&lt;?php
+add_action('rest_api_init', 'register_contact_endpoints');
+
+function register_contact_endpoints() {
+    // Submit contact form
+    register_rest_route('contact/v1', '/submit', array(
+        'methods' => 'POST',
+        'callback' => 'submit_contact_callback',
+        'permission_callback' => '__return_true',
+        'args' => array(
+            'name' => array(
+                'required' => true,
+                'sanitize_callback' => 'sanitize_text_field',
+            ),
+            'email' => array(
+                'required' => true,
+                'sanitize_callback' => 'sanitize_email',
+            ),
+            'message' => array(
+                'required' => true,
+                'sanitize_callback' => 'sanitize_textarea_field',
+            ),
+        ),
+    ));
+    
+    // Get contact submissions (admin only)
+    register_rest_route('contact/v1', '/submissions', array(
+        'methods' => 'GET',
+        'callback' => 'get_contacts_callback',
+        'permission_callback' => 'check_contact_permission',
+    ));
+}
+
+function submit_contact_callback($request) {
+    $name = $request['name'];
+    $email = $request['email'];
+    $message = $request['message'];
+    
+    // Store in database (simplified)
+    $contact_data = array(
+        'name' => $name,
+        'email' => $email,
+        'message' => $message,
+        'date' => current_time('mysql')
+    );
+    
+    // In a real implementation, you'd save to database
+    $contact_id = wp_insert_post(array(
+        'post_title' => 'Contact from ' . $name,
+        'post_content' => $message,
+        'post_status' => 'private',
+        'post_type' => 'contact_submission'
+    ));
+    
+    if (is_wp_error($contact_id)) {
+        return new WP_Error('submission_failed', 'Failed to submit contact form', array('status' => 500));
+    }
+    
+    // Send email notification
+    $to = get_option('admin_email');
+    $subject = 'New contact form submission from ' . $name;
+    $body = "Name: {$name}\nEmail: {$email}\nMessage: {$message}";
+    
+    wp_mail($to, $subject, $body);
+    
+    return array(
+        'message' => 'Contact form submitted successfully',
+        'id' => $contact_id
+    );
+}
+
+function get_contacts_callback($request) {
+    $contacts = get_posts(array(
+        'post_type' => 'contact_submission',
+        'post_status' => 'private',
+        'numberposts' => -1
+    ));
+    
+    $submissions = array();
+    foreach ($contacts as $contact) {
+        $submissions[] = array(
+            'id' => $contact->ID,
+            'name' => $contact->post_title,
+            'message' => $contact->post_content,
+            'date' => $contact->post_date
+        );
+    }
+    
+    return $submissions;
+}
+
+function check_contact_permission($request) {
+    return current_user_can('manage_options');
+}
+
+echo "Contact form REST API endpoints registered!\n";
+?&gt;</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="lesson-section">
+                    <h2>Key Takeaways</h2>
+                    <div class="takeaways">
+                        <div class="takeaway-item">
+                            <i class="fas fa-check-circle"></i>
+                            <div>
+                                <h4>RESTful Design</h4>
+                                <p>Follow REST principles for consistent and predictable API design.</p>
+                            </div>
+                        </div>
+                        <div class="takeaway-item">
+                            <i class="fas fa-check-circle"></i>
+                            <div>
+                                <h4>Security First</h4>
+                                <p>Always implement proper authentication and authorization for your endpoints.</p>
+                            </div>
+                        </div>
+                        <div class="takeaway-item">
+                            <i class="fas fa-check-circle"></i>
+                            <div>
+                                <h4>Error Handling</h4>
+                                <p>Provide meaningful error responses and proper HTTP status codes.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <div class="lesson-navigation">
+                    <a href="lesson4.html" class="nav-btn prev-btn">
+                        <i class="fas fa-arrow-left"></i>
+                        Previous Lesson
+                    </a>
+                    <a href="lesson6.html" class="nav-btn next-btn">
+                        Next Lesson
+                        <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+
+            <aside class="lesson-sidebar">
+                <div class="sidebar-section">
+                    <h3>Lesson Progress</h3>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 100%;"></div>
+                    </div>
+                    <p>Complete</p>
+                </div>
+
+                <div class="sidebar-section">
+                    <h3>Quick Navigation</h3>
+                    <ul class="sidebar-nav">
+                        <li><a href="#rest-api">REST API Basics</a></li>
+                        <li><a href="#custom-endpoints">Custom Endpoints</a></li>
+                        <li><a href="#authentication">Authentication</a></li>
+                        <li><a href="#consuming-api">Consuming API</a></li>
+                        <li><a href="#exercise">Interactive Exercise</a></li>
+                    </ul>
+                </div>
+
+                <div class="sidebar-section">
+                    <h3>Resources</h3>
+                    <ul class="resource-links">
+                        <li><a href="https://developer.wordpress.org/rest-api/" target="_blank">
+                            <i class="fas fa-external-link-alt"></i>
+                            REST API Handbook
+                        </a></li>
+                        <li><a href="https://developer.wordpress.org/reference/functions/register_rest_route/" target="_blank">
+                            <i class="fas fa-external-link-alt"></i>
+                            register_rest_route() Reference
+                        </a></li>
+                        <li><a href="https://developer.wordpress.org/rest-api/using-the-rest-api/" target="_blank">
+                            <i class="fas fa-external-link-alt"></i>
+                            Using the REST API
+                        </a></li>
+                    </ul>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <script src="../assets/js/main.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+    <script src="../assets/js/lesson.js"></script>
+</body>
+</html>
